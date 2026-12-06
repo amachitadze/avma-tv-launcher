@@ -20,7 +20,8 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
+import android.widget.GridLayout
+import android.widget.ScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -29,6 +30,7 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 import java.net.Inet4Address
 import java.net.HttpURLConnection
@@ -50,8 +52,8 @@ class MainActivity : Activity() {
     private lateinit var date: TextView
     private lateinit var weatherMain: TextView
     private lateinit var weatherKutaisi: TextView
-    private lateinit var row: LinearLayout
-    private lateinit var scroll: HorizontalScrollView
+    private lateinit var grid: GridLayout
+    private lateinit var scroll: ScrollView
     private lateinit var focusedLabel: TextView
 
     private var wxMain = ""
@@ -59,9 +61,10 @@ class MainActivity : Activity() {
     private var lastWeatherAt = 0L
     private var lastFocusedKey: String? = null
 
-    private var moveTile: View? = null
+    private var moveId: String? = null
     private var ignoreClickUntil = 0L
-    private var overlay: View? = null
+    private val overlays = ArrayList<View>()
+    private val overlay: View? get() = overlays.lastOrNull()
     private lateinit var kutaisiTime: TextView
     private lateinit var updatePill: TextView
     private var overlayStatus: TextView? = null
@@ -88,9 +91,12 @@ class MainActivity : Activity() {
         date = findViewById(R.id.date)
         weatherMain = findViewById(R.id.weather_main)
         weatherKutaisi = findViewById(R.id.weather_kutaisi)
-        row = findViewById(R.id.apps_row)
+        grid = findViewById(R.id.apps_grid)
         scroll = findViewById(R.id.apps_scroll)
         focusedLabel = findViewById(R.id.focused_label)
+        spacer = findViewById(R.id.spacer)
+        computeCols()
+        grid.columnCount = cols
 
         findViewById<View>(R.id.btn_settings).setOnClickListener {
             start(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -106,6 +112,7 @@ class MainActivity : Activity() {
         updatePill.setOnClickListener { startUpdate() }
 
         applyBackground()
+        applyCompact(false)
     }
 
     override fun onResume() {
@@ -132,7 +139,7 @@ class MainActivity : Activity() {
         super.onPause()
         Bus.onChange = null
         ui.removeCallbacks(tick)
-        closeOverlay()
+        while (overlays.isNotEmpty()) closeOverlay()
         endMove()
     }
 
@@ -140,7 +147,7 @@ class MainActivity : Activity() {
     override fun onBackPressed() {
         when {
             overlay != null -> closeOverlay()
-            moveTile != null -> endMove()
+            moveId != null -> endMove()
             else -> Unit
         }
     }
@@ -313,6 +320,7 @@ class MainActivity : Activity() {
         }
         mid.addView(ImageView(this).apply { setImageBitmap(qrBitmap(url, dp(190))) }, LinearLayout.LayoutParams(dp(190), dp(190)))
         val info = LinearLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(520), ViewGroup.LayoutParams.WRAP_CONTENT)
             orientation = LinearLayout.VERTICAL
             setPadding(dp(28), 0, 0, 0)
         }
@@ -355,10 +363,7 @@ class MainActivity : Activity() {
         panel.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             gravity = Gravity.CENTER
         })
-        root.addView(panel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        overlay = panel
-        (findViewById<View>(R.id.content) as ViewGroup).descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
-        sw.getChildAt(0)?.requestFocus()
+        pushPanel(panel, sw.getChildAt(0))
     }
 
     private fun decodeScaledThumb(): Bitmap? = try {
@@ -370,7 +375,7 @@ class MainActivity : Activity() {
 
     private fun swatch(d: Drawable, onPick: () -> Unit): View {
         val v = FrameLayout(this)
-        val lp = LinearLayout.LayoutParams(dp(150), dp(84))
+        val lp = LinearLayout.LayoutParams(dp(128), dp(72))
         lp.marginStart = dp(10)
         lp.marginEnd = dp(10)
         v.layoutParams = lp
@@ -395,14 +400,6 @@ class MainActivity : Activity() {
         return v
     }
 
-    private fun closeOverlay() {
-        overlay?.let { root.removeView(it) }
-        overlay = null
-        overlayStatus = null
-        (findViewById<View>(R.id.content) as ViewGroup).descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
-        findViewById<View>(R.id.btn_phone).requestFocus()
-    }
-
     // ---------- updates (GitHub Releases) ----------
 
     private fun showUpdatePill() {
@@ -421,11 +418,25 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun openAccessibilitySettings() {
+        val tries = listOf(
+            Intent("com.amazon.device.settings.action.ACCESSIBILITY"), // Fire TV
+            Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
+            Intent(Settings.ACTION_SETTINGS),
+        )
+        for (i in tries) {
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (i.resolveActivity(packageManager) != null) {
+                try { startActivity(i); return } catch (e: Exception) { }
+            }
+        }
+    }
+
     private fun startUpdate() {
         val u = Updater.available
         if (u == null) {
             // No update pending: the pill is the "remote is off" hint, so open accessibility settings.
-            start(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            openAccessibilitySettings()
             return
         }
         updatePill.text = "მიმდინარეობს ჩამოტვირთვა…"
@@ -453,57 +464,120 @@ class MainActivity : Activity() {
         }
     }
 
-    // ---------- apps row ----------
+    // ---------- apps grid and folders ----------
+
+    private class Entry(val id: String, var name: String?, val apps: MutableList<String>) {
+        val isFolder get() = id.startsWith("f:")
+    }
+
+    private var layout = ArrayList<Entry>()
+    private val infos = HashMap<String, ResolveInfo>()
+    private var folderId: String? = null
+    private var folderGrid: GridLayout? = null
+    private var folderPanel: View? = null
 
     private fun savedOrder(): List<String> =
         (prefs.getString("order", "") ?: "").split(",").filter { it.isNotEmpty() }
 
-    private fun saveOrder() {
-        val keys = (0 until row.childCount).mapNotNull { row.getChildAt(it).tag as? String }
-        prefs.edit().putString("order", keys.joinToString(",")).apply()
+    private fun labelOf(pkg: String): String = infos[pkg]?.loadLabel(packageManager)?.toString() ?: pkg
+
+    private fun loadLayout() {
+        val pm = packageManager
+        val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
+        infos.clear()
+        pm.queryIntentActivities(query, 0)
+            .filter { it.activityInfo.packageName != packageName }
+            .distinctBy { it.activityInfo.packageName }
+            .forEach { infos[it.activityInfo.packageName] = it }
+
+        val out = ArrayList<Entry>()
+        val used = HashSet<String>()
+        val raw = prefs.getString("layout2", null)
+        if (raw != null) {
+            try {
+                val arr = JSONArray(raw)
+                for (i in 0 until arr.length()) {
+                    val o = arr.get(i)
+                    if (o is String) {
+                        if (infos.containsKey(o) && used.add(o)) out.add(Entry(o, null, ArrayList()))
+                    } else if (o is JSONObject) {
+                        val apps = ArrayList<String>()
+                        val a = o.getJSONArray("a")
+                        for (j in 0 until a.length()) {
+                            val p = a.getString(j)
+                            if (infos.containsKey(p) && used.add(p)) apps.add(p)
+                        }
+                        if (apps.isNotEmpty()) out.add(Entry(o.getString("id"), o.getString("n"), apps))
+                    }
+                }
+            } catch (_: Exception) {
+            }
+        } else {
+            // first run of the grid version: keep the order from the old single-row launcher
+            for (p in savedOrder()) if (infos.containsKey(p) && used.add(p)) out.add(Entry(p, null, ArrayList()))
+        }
+        infos.values
+            .filter { it.activityInfo.packageName !in used }
+            .sortedBy { it.loadLabel(pm).toString().lowercase() }
+            .forEach { out.add(Entry(it.activityInfo.packageName, null, ArrayList())) }
+        layout = out
+    }
+
+    private fun saveLayout() {
+        val arr = JSONArray()
+        for (e in layout) {
+            if (e.isFolder) {
+                arr.put(JSONObject().put("id", e.id).put("n", e.name ?: "").put("a", JSONArray(e.apps)))
+            } else {
+                arr.put(e.id)
+            }
+        }
+        prefs.edit().putString("layout2", arr.toString()).apply()
     }
 
     private fun loadApps() {
-        val pm = packageManager
-        val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
-        val order = savedOrder()
-        val apps = pm.queryIntentActivities(query, 0)
-            .filter { it.activityInfo.packageName != packageName }
-            .distinctBy { it.activityInfo.packageName }
-            .sortedWith(
-                compareBy<ResolveInfo> {
-                    val i = order.indexOf(it.activityInfo.packageName)
-                    if (i < 0) Int.MAX_VALUE else i
-                }.thenBy { it.loadLabel(pm).toString().lowercase() },
-            )
+        loadLayout()
+        renderGrid(lastFocusedKey)
+    }
 
-        row.removeAllViews()
+    private fun tileWidth(): Int = (resources.displayMetrics.widthPixels - dp(112) - (cols - 1) * dp(16)) / cols
+
+    private fun renderGrid(focusId: String? = null) {
+        grid.removeAllViews()
         var toFocus: View? = null
-        for (ri in apps) {
-            val tile = makeAppTile(ri)
-            row.addView(tile)
-            if (ri.activityInfo.packageName == lastFocusedKey) toFocus = tile
+        for (e in layout) {
+            val t = makeTile(e, null)
+            grid.addView(t)
+            if (e.id == focusId) toFocus = t
         }
-        val target = toFocus ?: row.getChildAt(0)
-        if (overlay == null) target?.postDelayed({ if (overlay == null) target.requestFocus() }, 300)
+        val target = toFocus ?: grid.getChildAt(0)
+        if (overlay == null) target?.postDelayed({ if (overlay == null) target.requestFocus() }, 200)
     }
 
     private fun dp(v: Int) = Math.round(v * resources.displayMetrics.density)
 
-    private fun makeAppTile(ri: ResolveInfo): View {
+    private fun tileParams(): GridLayout.LayoutParams {
+        val w = tileWidth()
+        return GridLayout.LayoutParams().apply {
+            width = w
+            height = (w * 0.56f).toInt()
+            setMargins(0, 0, dp(16), dp(16))
+        }
+    }
+
+    private fun makeTile(e: Entry, inFolder: String?): View {
         val pm = packageManager
-        val label = ri.loadLabel(pm).toString()
-        val pkg = ri.activityInfo.packageName
+        val label = if (e.isFolder) (e.name ?: "") else labelOf(e.id)
 
         val tile = FrameLayout(this)
-        tile.tag = pkg
-        tile.layoutParams = LinearLayout.LayoutParams(dp(196), dp(110)).apply { marginEnd = dp(16) }
+        tile.tag = e.id
+        tile.layoutParams = tileParams()
         tile.background = GradientDrawable().apply {
-            cornerRadius = dp(14).toFloat()
+            cornerRadius = dp(20).toFloat()
             setColor(getColor(R.color.tile))
         }
         tile.foreground = GradientDrawable().apply {
-            cornerRadius = dp(14).toFloat()
+            cornerRadius = dp(20).toFloat()
             setColor(Color.TRANSPARENT)
         }
         tile.clipToOutline = true
@@ -511,36 +585,64 @@ class MainActivity : Activity() {
         tile.isFocusableInTouchMode = true
         tile.contentDescription = label
 
-        val banner: Drawable? = ri.activityInfo.loadBanner(pm) ?: ri.activityInfo.applicationInfo.loadBanner(pm)
-        if (banner != null) {
-            tile.addView(ImageView(this).apply {
-                setImageDrawable(banner)
-                scaleType = ImageView.ScaleType.CENTER_CROP
-            }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        } else {
+        if (e.isFolder) {
             val box = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
             }
-            box.addView(ImageView(this).apply { setImageDrawable(ri.loadIcon(pm)) }, LinearLayout.LayoutParams(dp(48), dp(48)))
+            val icons = e.apps.take(4)
+            for (r in 0 until 2) {
+                val line = LinearLayout(this).apply { gravity = Gravity.CENTER }
+                for (c in 0 until 2) {
+                    val p = icons.getOrNull(r * 2 + c)
+                    val iv = ImageView(this)
+                    if (p != null) iv.setImageDrawable(infos[p]?.loadIcon(pm))
+                    line.addView(iv, LinearLayout.LayoutParams(dp(30), dp(30)).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) })
+                }
+                box.addView(line)
+            }
             box.addView(TextView(this).apply {
                 text = label
                 setTextColor(getColor(R.color.text_main))
-                textSize = 14f
+                textSize = 13f
                 maxLines = 1
-                setPadding(dp(8), dp(6), dp(8), 0)
+                gravity = Gravity.CENTER
+                setPadding(dp(8), dp(2), dp(8), 0)
             })
             tile.addView(box, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        } else {
+            val ri = infos[e.id]
+            val banner: Drawable? = ri?.activityInfo?.loadBanner(pm) ?: ri?.activityInfo?.applicationInfo?.loadBanner(pm)
+            if (banner != null) {
+                tile.addView(ImageView(this).apply {
+                    setImageDrawable(banner)
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            } else {
+                val box = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                }
+                box.addView(ImageView(this).apply { setImageDrawable(ri?.loadIcon(pm)) }, LinearLayout.LayoutParams(dp(48), dp(48)))
+                box.addView(TextView(this).apply {
+                    text = label
+                    setTextColor(getColor(R.color.text_main))
+                    textSize = 14f
+                    maxLines = 1
+                    setPadding(dp(8), dp(6), dp(8), 0)
+                })
+                tile.addView(box, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            }
         }
 
         tile.setOnFocusChangeListener { v, has ->
             val ring = v.foreground as GradientDrawable
             if (has) {
-                ring.setStroke(dp(3), if (moveTile === v) 0xFF7F77DD.toInt() else Color.WHITE)
+                ring.setStroke(dp(3), if (moveId == e.id) 0xFF7F77DD.toInt() else Color.WHITE)
                 v.animate().scaleX(1.08f).scaleY(1.08f).translationZ(dp(8).toFloat()).setDuration(150).start()
-                if (moveTile == null) focusedLabel.text = label
-                lastFocusedKey = pkg
-                keepVisible(v)
+                if (moveId == null) focusedLabel.text = label
+                lastFocusedKey = e.id
+                if (inFolder == null && v.parent === grid) onMainTileFocus(v)
             } else {
                 ring.setStroke(0, Color.TRANSPARENT)
                 v.animate().scaleX(1f).scaleY(1f).translationZ(0f).setDuration(150).start()
@@ -548,59 +650,310 @@ class MainActivity : Activity() {
         }
         tile.setOnClickListener {
             if (System.currentTimeMillis() < ignoreClickUntil) return@setOnClickListener
-            val launch = pm.getLeanbackLaunchIntentForPackage(pkg)
-                ?: Intent(Intent.ACTION_MAIN)
-                    .addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
-                    .setClassName(pkg, ri.activityInfo.name)
-            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            start(launch)
+            if (e.isFolder) {
+                openFolderPanel(e.id)
+            } else {
+                val launch = pm.getLeanbackLaunchIntentForPackage(e.id)
+                    ?: infos[e.id]?.let {
+                        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
+                            .setClassName(e.id, it.activityInfo.name)
+                    }
+                if (launch != null) {
+                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    start(launch)
+                }
+            }
         }
         tile.setOnLongClickListener {
-            startMove(it, label)
+            showMenu(e, inFolder)
             true
         }
         return tile
     }
 
-    // ---------- moving apps: long-press OK, then Left/Right, OK to finish ----------
+    // ----- panels (stack of full-screen overlays) -----
 
-    private fun startMove(v: View, label: String) {
-        moveTile = v
-        (v.foreground as GradientDrawable).setStroke(dp(3), 0xFF7F77DD.toInt())
-        focusedLabel.text = "$label: გადაადგილება ◀ ▶ ღილაკებით, OK: დასრულება"
+    private val contentView get() = findViewById<View>(R.id.content) as ViewGroup
+
+    private fun pushPanel(p: View, focus: View?) {
+        overlays.lastOrNull()?.let { (it as ViewGroup).descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS }
+        contentView.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+        root.addView(p, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        overlays.add(p)
+        focus?.post { focus.requestFocus() }
+    }
+
+    private fun closeOverlay() {
+        val p = overlays.removeLastOrNull() ?: return
+        root.removeView(p)
+        if (p === folderPanel) {
+            folderPanel = null
+            folderGrid = null
+            folderId = null
+        }
+        overlayStatus = null
+        val below = overlays.lastOrNull()
+        if (below != null) {
+            (below as ViewGroup).descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
+            val g = if (below === folderPanel) folderGrid else null
+            val t = g?.let { findTile(it, lastFocusedKey) } ?: g?.getChildAt(0)
+            t?.post { t.requestFocus() }
+        } else {
+            contentView.descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
+            val t = findTile(grid, lastFocusedKey) ?: grid.getChildAt(0) ?: findViewById(R.id.btn_phone)
+            t.post { t.requestFocus() }
+        }
+    }
+
+    private fun findTile(g: ViewGroup, id: String?): View? {
+        if (id == null) return null
+        for (i in 0 until g.childCount) if (g.getChildAt(i).tag == id) return g.getChildAt(i)
+        return null
+    }
+
+    private fun menuButton(text: String, onClick: () -> Unit): View {
+        val tv = TextView(this)
+        tv.text = text
+        tv.textSize = 18f
+        tv.setTextColor(getColor(R.color.text_main))
+        tv.setPadding(dp(22), dp(14), dp(22), dp(14))
+        tv.isFocusable = true
+        tv.isClickable = true
+        tv.background = GradientDrawable().apply {
+            cornerRadius = dp(12).toFloat()
+            setColor(0x22FFFFFF)
+        }
+        tv.setOnFocusChangeListener { v, has ->
+            (v.background as GradientDrawable).setColor(if (has) 0xFFF4F3FF.toInt() else 0x22FFFFFF)
+            (v as TextView).setTextColor(if (has) 0xFF0E0D2B.toInt() else getColor(R.color.text_main))
+        }
+        tv.setOnClickListener { onClick() }
+        tv.layoutParams = LinearLayout.LayoutParams(dp(420), ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) }
+        return tv
+    }
+
+    private fun showMenu(e: Entry, inFolder: String?) {
+        val items = ArrayList<Pair<String, () -> Unit>>()
+        if (e.isFolder) {
+            items += "გადაადგილება" to { closeOverlay(); startMove(e.id) }
+            items += "გადარქმევა" to { closeOverlay(); renameFolder(e) }
+            items += "ფოლდერის წაშლა (აპები გამოვა)" to { closeOverlay(); dissolveFolder(e) }
+        } else if (inFolder == null) {
+            items += "გადაადგილება" to { closeOverlay(); startMove(e.id) }
+            for (f in layout.filter { it.isFolder }) {
+                items += "ფოლდერში: ${f.name}" to { moveIntoFolder(e.id, f.id) }
+            }
+            items += "ახალი ფოლდერი" to { newFolderWith(e.id) }
+        } else {
+            items += "ფოლდერიდან გამოტანა" to { removeFromFolder(e.id, inFolder) }
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(28), dp(22), dp(28), dp(22))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(18).toFloat()
+                setColor(0xFF1B1A4A.toInt())
+            }
+        }
+        box.addView(TextView(this).apply {
+            text = if (e.isFolder) (e.name ?: "") else labelOf(e.id)
+            textSize = 22f
+            setTextColor(getColor(R.color.text_main))
+        })
+        var first: View? = null
+        for ((t, a) in items) {
+            val b = menuButton(t, a)
+            if (first == null) first = b
+            box.addView(b)
+        }
+        val panel = FrameLayout(this).apply {
+            setBackgroundColor(0xCC101018.toInt())
+            isClickable = true
+        }
+        panel.addView(box, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            gravity = Gravity.CENTER
+        })
+        pushPanel(panel, first)
+    }
+
+    // ----- folder actions -----
+
+    private fun folderOf(id: String) = layout.firstOrNull { it.id == id }
+
+    private fun newFolderWith(pkg: String) {
+        val idx = layout.indexOfFirst { it.id == pkg }
+        if (idx < 0) return
+        layout.removeAt(idx)
+        val n = layout.count { it.isFolder } + 1
+        val f = Entry("f:" + java.lang.Long.toString(System.nanoTime(), 36), "ფოლდერი $n", arrayListOf(pkg))
+        layout.add(idx, f)
+        saveLayout()
+        closeOverlay()
+        lastFocusedKey = f.id
+        renderGrid(f.id)
+    }
+
+    private fun moveIntoFolder(pkg: String, fid: String) {
+        val f = folderOf(fid) ?: return
+        layout.removeAll { it.id == pkg }
+        if (pkg !in f.apps) f.apps.add(pkg)
+        saveLayout()
+        closeOverlay()
+        lastFocusedKey = fid
+        renderGrid(fid)
+    }
+
+    private fun removeFromFolder(pkg: String, fid: String) {
+        val f = folderOf(fid) ?: return
+        f.apps.remove(pkg)
+        val idx = layout.indexOf(f)
+        layout.add(idx + 1, Entry(pkg, null, ArrayList()))
+        val empty = f.apps.isEmpty()
+        if (empty) layout.remove(f)
+        saveLayout()
+        closeOverlay() // the menu
+        lastFocusedKey = pkg
+        if (empty) {
+            closeOverlay() // the folder panel
+        } else {
+            fillFolderGrid()
+        }
+        renderGrid(pkg)
+    }
+
+    private fun dissolveFolder(f: Entry) {
+        val idx = layout.indexOf(f)
+        if (idx < 0) return
+        layout.removeAt(idx)
+        layout.addAll(idx, f.apps.map { Entry(it, null, ArrayList()) })
+        saveLayout()
+        lastFocusedKey = f.apps.firstOrNull()
+        renderGrid(lastFocusedKey)
+    }
+
+    private fun renameFolder(f: Entry) {
+        val et = android.widget.EditText(this)
+        et.setText(f.name)
+        et.setSingleLine()
+        et.selectAll()
+        android.app.AlertDialog.Builder(this)
+            .setTitle("ფოლდერის სახელი")
+            .setView(et)
+            .setPositiveButton("კარგი") { _, _ ->
+                val t = et.text.toString().trim()
+                if (t.isNotEmpty()) {
+                    f.name = t
+                    saveLayout()
+                    renderGrid(f.id)
+                }
+            }
+            .setNegativeButton("გაუქმება", null)
+            .show()
+    }
+
+    private fun openFolderPanel(id: String) {
+        val f = folderOf(id) ?: return
+        val panel = FrameLayout(this).apply {
+            setBackgroundColor(0xF2101018.toInt())
+            isClickable = true
+            clipChildren = false
+            clipToPadding = false
+        }
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            clipChildren = false
+            clipToPadding = false
+            setPadding(dp(24), dp(12), dp(24), dp(12))
+        }
+        col.addView(TextView(this).apply {
+            text = f.name
+            textSize = 28f
+            setTextColor(getColor(R.color.text_main))
+            gravity = Gravity.CENTER
+        })
+        val g = GridLayout(this).apply {
+            columnCount = cols
+            clipChildren = false
+            clipToPadding = false
+        }
+        col.addView(g, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(24)
+        })
+        col.addView(TextView(this).apply {
+            text = "დიდხანს დააჭირე OK: გამოტანა · უკან: Back"
+            textSize = 14f
+            setTextColor(getColor(R.color.text_soft))
+            setPadding(0, dp(10), 0, 0)
+        })
+        panel.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            gravity = Gravity.CENTER
+        })
+        folderId = id
+        folderGrid = g
+        folderPanel = panel
+        fillFolderGrid()
+        pushPanel(panel, g.getChildAt(0))
+    }
+
+    private fun fillFolderGrid() {
+        val g = folderGrid ?: return
+        val f = folderId?.let { folderOf(it) } ?: return
+        g.removeAllViews()
+        for (p in f.apps) g.addView(makeTile(Entry(p, null, ArrayList()), f.id))
+    }
+
+    // ----- moving: long-press OK, then arrows (left/right = 1 place, up/down = one row), OK to finish -----
+
+    private fun startMove(id: String) {
+        moveId = id
+        lastFocusedKey = id
+        focusedLabel.text = "გადაადგილება ◀ ▶ ▲ ▼ ღილაკებით, OK: დასრულება"
+        renderGrid(id)
     }
 
     private fun endMove() {
-        val v = moveTile ?: return
-        moveTile = null
-        (v.foreground as? GradientDrawable)?.setStroke(if (v.isFocused) dp(3) else 0, Color.WHITE)
-        focusedLabel.text = v.contentDescription
-        saveOrder()
+        val id = moveId ?: return
+        moveId = null
+        saveLayout()
+        renderGrid(id)
+    }
+
+    private fun moveBy(delta: Int) {
+        val id = moveId ?: return
+        val i = layout.indexOfFirst { it.id == id }
+        val j = i + delta
+        if (i < 0 || j < 0 || j >= layout.size) return
+        val e = layout.removeAt(i)
+        layout.add(j, e)
+        renderGrid(id)
+    }
+
+    private fun openMenuForFocus(): Boolean {
+        val f = currentFocus ?: return false
+        val parent = f.parent
+        val inMain = parent === grid && overlays.isEmpty()
+        val inFolder = parent != null && parent === folderGrid && overlay === folderPanel
+        if (!inMain && !inFolder) return false
+        val tag = f.tag as? String ?: return false
+        val entry = if (inFolder) Entry(tag, null, ArrayList()) else layout.firstOrNull { it.id == tag } ?: return false
+        ignoreClickUntil = System.currentTimeMillis() + 1500
+        showMenu(entry, if (inFolder) folderId else null)
+        return true
     }
 
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
-        val v = moveTile
-        if (v != null) {
+        if (moveId != null && overlay == null) {
             if (e.action == KeyEvent.ACTION_DOWN) {
                 if (e.repeatCount > 0 && (e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER)) {
                     return true // still holding OK from the long press
                 }
                 when (e.keyCode) {
-                    KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                        val i = row.indexOfChild(v)
-                        val j = if (e.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) i - 1 else i + 1
-                        if (j in 0 until row.childCount) {
-                            row.removeView(v)
-                            row.addView(v, j)
-                            v.requestFocus()
-                            (v.foreground as GradientDrawable).setStroke(dp(3), 0xFF7F77DD.toInt())
-                            keepVisible(v)
-                        }
-                        return true
-                    }
-                    KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BACK,
-                    KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN,
-                    -> {
+                    KeyEvent.KEYCODE_DPAD_LEFT -> { moveBy(-1); return true }
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> { moveBy(1); return true }
+                    KeyEvent.KEYCODE_DPAD_UP -> { moveBy(-cols); return true }
+                    KeyEvent.KEYCODE_DPAD_DOWN -> { moveBy(cols); return true }
+                    KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BACK -> {
                         ignoreClickUntil = System.currentTimeMillis() + 600
                         endMove()
                         return true
@@ -611,27 +964,65 @@ class MainActivity : Activity() {
             }
         }
         // Holding OK on a remote sends repeated key events: treat that as "long press".
-        if (overlay == null && e.action == KeyEvent.ACTION_DOWN && e.repeatCount >= 1 &&
-            (e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER)
+        // The MENU button (Fire TV remote) opens the same menu with one press.
+        if (e.action == KeyEvent.ACTION_DOWN &&
+            ((e.repeatCount == 1 && (e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER)) ||
+                (e.repeatCount == 0 && e.keyCode == KeyEvent.KEYCODE_MENU))
         ) {
-            val f = currentFocus
-            if (f != null && f.parent === row) {
-                ignoreClickUntil = System.currentTimeMillis() + 800
-                startMove(f, f.contentDescription?.toString() ?: "")
-                return true
-            }
+            if (openMenuForFocus()) return true
+        }
+        if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount > 1 &&
+            (e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER) && ignoreClickUntil > System.currentTimeMillis()
+        ) {
+            return true
         }
         return super.dispatchKeyEvent(e)
     }
 
-    private fun keepVisible(v: View) {
-        val lead = dp(80)
-        val left = v.left - scroll.scrollX
-        val right = v.right - scroll.scrollX
-        val width = scroll.width
-        when {
-            left < lead -> scroll.smoothScrollBy(left - lead, 0)
-            right > width - lead -> scroll.smoothScrollBy(right - (width - lead), 0)
+    // ----- adaptive rows: one row by default, extra rows below the screen; header shrinks when you go down -----
+
+    private var cols = 4
+    private var compact = true
+    private lateinit var spacer: View
+
+    private fun computeCols() {
+        val avail = resources.displayMetrics.widthPixels - dp(112)
+        cols = maxOf(2, (avail + dp(16)) / (dp(190) + dp(16)))
+    }
+
+    private fun rowHeight(): Int = (tileWidth() * 0.56f).toInt() + dp(28)
+
+    private fun applyCompact(c: Boolean) {
+        if (compact == c) return
+        compact = c
+        val lp = scroll.layoutParams as LinearLayout.LayoutParams
+        val sp = spacer.layoutParams as LinearLayout.LayoutParams
+        if (c) {
+            lp.height = 0; lp.weight = 1f; sp.weight = 0f
+        } else {
+            lp.height = rowHeight(); lp.weight = 0f; sp.weight = 1f
+        }
+        android.transition.TransitionManager.beginDelayedTransition(
+            contentView, android.transition.ChangeBounds().setDuration(220)
+        )
+        scroll.layoutParams = lp
+        spacer.layoutParams = sp
+        clock.textSize = if (c) 56f else 96f
+        date.textSize = if (c) 15f else 20f
+        weatherMain.textSize = if (c) 14f else 18f
+        kutaisiTime.textSize = if (c) 15f else 20f
+        weatherKutaisi.textSize = if (c) 13f else 16f
+    }
+
+    private fun onMainTileFocus(v: View) {
+        val idx = grid.indexOfChild(v)
+        if (idx < 0) return
+        if (idx >= cols) {
+            applyCompact(true)
+            scroll.post { scroll.smoothScrollTo(0, v.top) }
+        } else {
+            applyCompact(false)
+            scroll.post { scroll.smoothScrollTo(0, 0) }
         }
     }
 

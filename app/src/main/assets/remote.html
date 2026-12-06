@@ -2,90 +2,181 @@
 <html lang="ka">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#0E0D2B">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A1C">
 <link rel="manifest" href="/manifest.json">
 <title>AVMA · პულტი</title>
 <style>
+:root{
+  --bg:#0A0A1C;--surf:rgba(255,255,255,.06);--surf2:rgba(255,255,255,.10);--line:rgba(255,255,255,.09);
+  --txt:#F4F3FF;--soft:#A9A6D6;--dim:#6C699B;--acc:#8B83FF;--acc2:#B6B0FF;--ok:#4ADE80;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-body{margin:0;background:#0E0D2B;color:#F4F3FF;font-family:system-ui,-apple-system,sans-serif;padding:14px;max-width:520px;margin:0 auto}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-header b{font-weight:500;font-size:18px}
-#st{font-size:13px;color:#B9B5E8}
-#pad{height:36vh;min-height:200px;border-radius:20px;background:#1B1A4A;display:flex;align-items:center;justify-content:center;text-align:center;color:#6f6aa8;font-size:13px;padding:20px;touch-action:none}
-.row{display:grid;gap:10px;margin-top:12px}
-.r3{grid-template-columns:repeat(3,1fr)}
-.r4{grid-template-columns:repeat(4,1fr)}
-button{border:0;border-radius:16px;background:#26245f;color:#F4F3FF;font-size:16px;padding:16px 4px;touch-action:manipulation}
-button:active{background:#F4F3FF;color:#0E0D2B}
-.ok{background:#F4F3FF;color:#0E0D2B;font-weight:500}
-.sp{visibility:hidden}
-h3{font-weight:500;font-size:14px;color:#B9B5E8;margin:22px 0 8px}
-input[type=text]{width:100%;padding:14px;border-radius:14px;border:0;background:#1B1A4A;color:#F4F3FF;font-size:16px;user-select:text;-webkit-user-select:text}
-#apps button{text-align:left;padding:14px;font-size:15px}
-#apps{grid-template-columns:1fr 1fr}
-label.up{display:block;text-align:center;padding:16px;border-radius:16px;border:1px dashed #6f6aa8;color:#B9B5E8}
-.sw{height:54px;padding:0;border-radius:12px}
+html,body{margin:0;min-height:100%;background:var(--bg)}
+body{
+  color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Georgian",sans-serif;
+  background:radial-gradient(120% 60% at 50% -10%,#2B2670 0%,rgba(43,38,112,0) 60%),var(--bg);
+  background-attachment:fixed;
+  max-width:520px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 96px);
+}
+header{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:.2px}
+.logo{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#8B83FF,#3C3489);display:grid;place-items:center}
+.logo svg{width:16px;height:16px;fill:#fff}
+#st{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--soft);background:var(--surf);border:1px solid var(--line);padding:6px 11px;border-radius:99px;max-width:62%;white-space:nowrap;overflow:hidden}
+#st i{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:none}
+#st em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+#st.on i{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+
+section{display:none}
+section.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+#pad{
+  height:30vh;min-height:170px;border-radius:28px;position:relative;overflow:hidden;touch-action:none;
+  background:linear-gradient(160deg,rgba(139,131,255,.20),rgba(255,255,255,.04) 55%),var(--surf);
+  border:1px solid var(--line);display:flex;align-items:flex-end;justify-content:center;padding:16px;
+}
+#pad::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.10) 1px,transparent 1.5px);background-size:22px 22px;opacity:.7}
+#pad span{position:relative;font-size:12.5px;color:var(--soft);text-align:center}
+#pad.act{border-color:rgba(139,131,255,.6);box-shadow:0 0 0 4px rgba(139,131,255,.12)}
+
+.dpad{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:22px auto 6px;border-radius:50%;
+  background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.10),rgba(255,255,255,.04));border:1px solid var(--line)}
+.dpad button.d{position:absolute;width:34%;height:34%;border-radius:50%;background:transparent;display:grid;place-items:center;color:var(--soft)}
+.dpad button.d svg{width:26px;height:26px;fill:currentColor}
+.dpad .u{left:33%;top:3%}.dpad .dn{left:33%;bottom:3%}.dpad .l{left:3%;top:33%}.dpad .r{right:3%;top:33%}
+.dpad .ok{position:absolute;inset:31%;border-radius:50%;background:linear-gradient(145deg,#B6B0FF,#8B83FF);color:#16124A;font-weight:700;font-size:20px;letter-spacing:.5px;box-shadow:0 8px 28px rgba(139,131,255,.45)}
+
+button{border:0;font:inherit;color:var(--txt);touch-action:manipulation;transition:transform .08s,background .12s,color .12s}
+button:active{transform:scale(.94)}
+.dpad button.d:active{background:var(--surf2);color:#fff}
+.dpad .ok:active{filter:brightness(1.15)}
+
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.chip{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 2px 12px;border-radius:20px;background:var(--surf);border:1px solid var(--line);font-size:11.5px;color:var(--soft);white-space:nowrap}
+.chip svg{width:22px;height:22px;fill:var(--txt)}
+.chip:active{background:var(--surf2)}
+
+.media{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.pill{display:flex;align-items:center;justify-content:center;gap:6px;padding:15px 4px;border-radius:20px;background:var(--surf);border:1px solid var(--line);font-size:16px}
+.pill svg{width:20px;height:20px;fill:var(--txt)}
+.pill:active{background:var(--surf2)}
+
+h3{font-weight:600;font-size:12.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);margin:26px 6px 10px}
+input[type=text]{width:100%;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--surf);color:var(--txt);font-size:16px;outline:none;user-select:text;-webkit-user-select:text}
+input[type=text]:focus{border-color:var(--acc)}
+.row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:10px}
+.prim{background:linear-gradient(135deg,#B6B0FF,#8B83FF);color:#16124A;font-weight:600;border-radius:18px;padding:15px}
+.sec{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:15px}
+
+#apps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#apps button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border-radius:20px;background:var(--surf);border:1px solid var(--line);font-size:14.5px;min-width:0}
+#apps button b{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:16px;font-weight:700;color:#fff}
+#apps button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#apps button:active{background:var(--surf2)}
+
+.upd{width:100%;display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-radius:24px;background:var(--surf);border:1px solid var(--line);text-align:left;font-size:16px}
+.upd small{display:block;color:var(--soft);margin-top:3px;font-size:12.5px}
+.upd svg{width:22px;height:22px;fill:var(--acc2)}
+label.up{display:flex;align-items:center;justify-content:center;gap:10px;padding:20px;border-radius:24px;border:1.5px dashed rgba(255,255,255,.22);color:var(--soft);font-size:14.5px;text-align:center}
+label.up svg{width:22px;height:22px;fill:var(--soft);flex:none}
+#sws{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.sw{height:64px;border-radius:18px;padding:0;border:1px solid var(--line)}
+
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);width:min(calc(100% - 28px),420px);
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;border-radius:26px;
+  background:rgba(22,20,60,.78);border:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;border-radius:20px;background:transparent;color:var(--dim);font-size:11.5px}
+nav button svg{width:22px;height:22px;fill:currentColor}
+nav button.on{background:rgba(139,131,255,.20);color:#fff}
 </style>
 </head>
 <body>
-<header><b>AVMA Launcher</b><span id="st"></span></header>
+<header>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></div>AVMA</div>
+  <div id="st"><i></i><em id="stt"></em></div>
+</header>
 
-<div id="pad">შეხება = დაწკაპუნება · დაჭერა = ხანგრძლივი · ორი თითი = გადახვევა</div>
+<section id="s-ctl" class="on">
+  <div id="pad"><span>შეხება: დაწკაპუნება · დაჭერა: ხანგრძლივი · ორი თითი: გადახვევა</span></div>
 
-<div class="row r3">
- <button class="sp"></button><button data-k="up">▲</button><button class="sp"></button>
- <button data-k="left">◀</button><button data-k="ok" class="ok">OK</button><button data-k="right">▶</button>
- <button class="sp"></button><button data-k="down">▼</button><button class="sp"></button>
-</div>
-<div class="row r4">
- <button data-k="back">უკან</button>
- <button data-k="home">Home</button>
- <button data-k="google">Google TV</button>
- <button data-k="notif">შეტყ.</button>
-</div>
-<div class="row r4">
- <button data-k="vol_down">ხმა −</button>
- <button data-k="mute">გაჩუმება</button>
- <button data-k="vol_up">ხმა +</button>
- <button data-k="play">⏯</button>
-</div>
+  <div class="dpad">
+    <button class="d u" data-k="up" aria-label="ზევით"><svg viewBox="0 0 24 24"><path d="M12 7l7 9H5z"/></svg></button>
+    <button class="d l" data-k="left" aria-label="მარცხნივ"><svg viewBox="0 0 24 24"><path d="M7 12l9-7v14z"/></svg></button>
+    <button class="d r" data-k="right" aria-label="მარჯვნივ"><svg viewBox="0 0 24 24"><path d="M17 12L8 5v14z"/></svg></button>
+    <button class="d dn" data-k="down" aria-label="ქვევით"><svg viewBox="0 0 24 24"><path d="M12 17l-7-9h14z"/></svg></button>
+    <button class="ok" data-k="ok">OK</button>
+  </div>
 
-<h3>კლავიატურა</h3>
-<input id="txt" type="text" placeholder="აკრიფე და დააჭირე გაგზავნას" autocomplete="off">
-<div class="row r3">
- <button id="send">გაგზავნა</button>
- <button id="bs">⌫</button>
- <button id="ent">Enter</button>
-</div>
+  <div class="chips">
+    <button class="chip" data-k="back"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>უკან</button>
+    <button class="chip" data-k="home"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>Home</button>
+    <button class="chip" data-k="google"><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 00-2 2v12a2 2 0 002 2h7v2H8v2h8v-2h-2v-2h7a2 2 0 002-2V5a2 2 0 00-2-2zm0 14H3V5h18z"/></svg>Google TV</button>
+    <button class="chip" data-k="notif"><svg viewBox="0 0 24 24"><path d="M12 22a2 2 0 002-2h-4a2 2 0 002 2zm6-6V11c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 00-3 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1z"/></svg>შეტყობ.</button>
+  </div>
 
-<h3>აპები</h3>
-<div id="apps" class="row"></div>
+  <div class="media">
+    <button class="pill" data-k="vol_down"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0014 8v8a4.5 4.5 0 002.5-4z"/></svg>−</button>
+    <button class="pill" data-k="mute"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.6 3l2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg></button>
+    <button class="pill" data-k="vol_up"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0014 8v8a4.5 4.5 0 002.5-4zM14 3.2v2.1a7 7 0 010 13.4v2.1a9 9 0 000-17.6z"/></svg>+</button>
+    <button class="pill" data-k="play"><svg viewBox="0 0 24 24"><path d="M4 5l9 7-9 7zm11 0h4v14h-4z"/></svg></button>
+  </div>
+</section>
 
-<h3>განახლება</h3>
-<div class="row r3"><button id="upd" style="grid-column:span 3">განახლების შემოწმება<br><small id="ver" style="color:#B9B5E8"></small></button></div>
+<section id="s-apps">
+  <h3 style="margin-top:6px">აპები</h3>
+  <div id="apps"></div>
+</section>
 
-<h3>ფონი</h3>
-<label class="up" for="f">აირჩიე სურათი ტელევიზორის ფონისთვის</label>
-<input id="f" type="file" accept="image/*" style="display:none">
-<div class="row r4" id="sws"></div>
+<section id="s-set">
+  <h3 style="margin-top:6px">კლავიატურა</h3>
+  <input id="txt" type="text" placeholder="აკრიფე და გაგზავნე ტელევიზორზე" autocomplete="off">
+  <div class="row3">
+    <button id="send" class="prim">გაგზავნა</button>
+    <button id="bs" class="sec">⌫</button>
+    <button id="ent" class="sec">↵</button>
+  </div>
+
+  <h3>განახლება</h3>
+  <button id="upd" class="upd"><div>განახლების შემოწმება<small id="ver"></small></div><svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6a6 6 0 11-6 6H4a8 8 0 108-8z"/></svg></button>
+
+  <h3>ფონი</h3>
+  <label class="up" for="f"><svg viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2zM8.5 13.5l2.5 3 3.5-4.500 4.500 6H5z"/></svg>აირჩიე სურათი ტელევიზორის ფონისთვის</label>
+  <input id="f" type="file" accept="image/*" style="display:none">
+  <div id="sws"></div>
+</section>
+
+<nav>
+  <button data-t="s-ctl" class="on"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 3l3 3.500H9zM5 12l3.500-3v6zm14 0l-3.500 3V9zM12 19l-3-3.500h6z"/></svg>მართვა</button>
+  <button data-t="s-apps"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg>აპები</button>
+  <button data-t="s-set"><svg viewBox="0 0 24 24"><path d="M4 7h10V5h2v2h4v2h-4v2h-2V9H4zm0 8h4v-2h2v2h10v2H10v2H8v-2H4z"/></svg>მეტი</button>
+</nav>
 
 <script>
 var K=localStorage.getItem('k');
 var qk=new URLSearchParams(location.search).get('k');
 if(qk){K=qk;localStorage.setItem('k',qk);history.replaceState(null,'','/')}
-var st=document.getElementById('st');
-function msg(t){st.textContent=t}
+var st=document.getElementById('st'),stt=document.getElementById('stt');
+function msg(t,on){stt.textContent=t;st.classList.toggle('on',!!on)}
 function api(path,opt){
   opt=opt||{};opt.method='POST';opt.headers={'X-K':K||''};
   return fetch(path,opt).then(function(r){
-    if(r.ok){msg('● დაკავშირებულია');return r}
+    if(r.ok){msg('დაკავშირებულია',true);return r}
     return r.text().then(function(t){msg(t);return r})
   }).catch(function(){msg('ტელევიზორი არ ჩანს')})
 }
 function buzz(){if(navigator.vibrate)navigator.vibrate(8)}
-if(!K)msg('დაასკანე QR კოდი ტელევიზორზე');
+if(!K)msg('დაასკანე QR კოდი ტელევიზორზე');else msg('მზადაა');
 
+document.querySelectorAll('[data-t]').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('section').forEach(function(s){s.classList.toggle('on',s.id===b.dataset.t)});
+    document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x===b)});
+    buzz();window.scrollTo(0,0)
+  }
+});
 document.querySelectorAll('[data-k]').forEach(function(b){
   b.addEventListener('click',function(){buzz();api('/api/key?name='+b.dataset.k)})
 });
@@ -93,7 +184,7 @@ document.querySelectorAll('[data-k]').forEach(function(b){
 var pad=document.getElementById('pad');
 var lx=0,ly=0,sx=0,sy=0,t0=0,moved=false,lp=false,lpT=null,px=0,py=0,sc=0,two=false;
 pad.addEventListener('touchstart',function(e){
-  e.preventDefault();
+  e.preventDefault();pad.classList.add('act');
   var t=e.touches[0];
   if(e.touches.length===1){sx=lx=t.clientX;sy=ly=t.clientY;t0=Date.now();moved=false;lp=false;two=false;
     lpT=setTimeout(function(){if(!moved){lp=true;buzz();api('/api/click?long=1')}},650)}
@@ -112,6 +203,7 @@ pad.addEventListener('touchmove',function(e){
 pad.addEventListener('touchend',function(e){
   clearTimeout(lpT);
   if(e.touches.length===0){
+    pad.classList.remove('act');
     if(!moved&&!lp&&Date.now()-t0<450){buzz();api('/api/click')}
     two=false
   }
@@ -131,17 +223,23 @@ document.getElementById('send').onclick=function(){if(txt.value){api('/api/text?
 document.getElementById('bs').onclick=function(){buzz();api('/api/text?op=back',{body:'x'})};
 document.getElementById('ent').onclick=function(){buzz();api('/api/text?op=enter',{body:'x'})};
 
+var hues=[250,200,340,150,30,280,170,10];
 fetch('/api/apps',{headers:{'X-K':K||''}}).then(function(r){return r.ok?r.json():[]}).then(function(a){
   var box=document.getElementById('apps');
-  a.forEach(function(x){
-    var b=document.createElement('button');b.textContent=x.label;
+  a.forEach(function(x,i){
+    var b=document.createElement('button');
+    var ic=document.createElement('b');ic.textContent=(x.label||'?').trim().charAt(0).toUpperCase();
+    var h=hues[i%hues.length];
+    ic.style.background='linear-gradient(135deg,hsl('+h+',70%,58%),hsl('+h+',60%,38%))';
+    var sp=document.createElement('span');sp.textContent=x.label;
+    b.appendChild(ic);b.appendChild(sp);
     b.onclick=function(){buzz();api('/api/launch?pkg='+encodeURIComponent(x.pkg))};
     box.appendChild(b)
   })
 }).catch(function(){});
 
 fetch('/api/version',{headers:{'X-K':K||''}}).then(function(r){return r.ok?r.json():null}).then(function(v){if(v)document.getElementById('ver').textContent='ვერსია '+v.version}).catch(function(){});
-document.getElementById('upd').onclick=function(){buzz();msg('მოწმდება...');api('/api/update').then(function(r){if(r)r.text().then(msg)})};
+document.getElementById('upd').onclick=function(){buzz();msg('მოწმდება...');api('/api/update').then(function(r){if(r)r.text().then(function(t){msg(t,true)})})};
 
 var cols=[['#0E0D2B','#3C3489'],['#0B0B0C','#2C2C2A'],['#04201C','#26215C'],['#1B1030','#993556']];
 var sws=document.getElementById('sws');
@@ -154,7 +252,7 @@ cols.forEach(function(c,i){
 document.getElementById('f').onchange=function(e){
   var f=e.target.files[0];if(!f)return;
   msg('იტვირთება...');
-  api('/api/upload',{body:f}).then(function(r){if(r&&r.ok)msg('✓ ფონი შეიცვალა')})
+  api('/api/upload',{body:f}).then(function(r){if(r&&r.ok)msg('ფონი შეიცვალა',true)})
 };
 </script>
 </body>
