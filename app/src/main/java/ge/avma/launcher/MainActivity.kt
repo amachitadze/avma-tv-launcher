@@ -99,10 +99,7 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.btn_phone).setOnClickListener { showPhonePanel() }
         findViewById<View>(R.id.btn_tv).setOnClickListener {
             RemoteService.allowGoogleUntil = System.currentTimeMillis() + 6000
-            start(
-                Intent().setClassName("com.google.android.apps.tv.launcherx", "com.google.android.apps.tv.launcherx.home.HomeActivity")
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
+            RemoteService.stockHomeIntent(packageManager)?.let { start(it) }
         }
         kutaisiTime = findViewById(R.id.kutaisi_time)
         updatePill = findViewById(R.id.update_pill)
