@@ -411,7 +411,13 @@ class MainActivity : Activity() {
     private fun showUpdatePill() {
         val u = Updater.available
         if (u == null) {
-            updatePill.visibility = View.GONE
+            if (RemoteService.instance == null) {
+                // After an update Android may switch the accessibility service off: tell the user how to fix it.
+                updatePill.text = "⚠ პულტი გამორთულია: დააჭირე OK და ჩართე AVMA Launcher"
+                updatePill.visibility = View.VISIBLE
+            } else {
+                updatePill.visibility = View.GONE
+            }
         } else {
             updatePill.text = "განახლება ${u.version}: დააჭირე OK"
             updatePill.visibility = View.VISIBLE
@@ -419,12 +425,20 @@ class MainActivity : Activity() {
     }
 
     private fun startUpdate() {
-        val u = Updater.available ?: return
+        val u = Updater.available
+        if (u == null) {
+            // No update pending: the pill is the "remote is off" hint, so open accessibility settings.
+            start(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        }
         updatePill.text = "მიმდინარეობს ჩამოტვირთვა…"
         thread(isDaemon = true) {
             try {
                 Updater.install(applicationContext, u)
-                ui.post { updatePill.text = "დაადასტურე დაყენება ეკრანზე" }
+                ui.post {
+                    updatePill.text = "დაადასტურე ეკრანზე. Play Protect-ზე: დაწვრილებით → მაინც დაყენება. " +
+                        "განახლების შემდეგ ჩართე პულტი: სპეციალური შესაძლებლობები → AVMA Launcher"
+                }
             } catch (e: Exception) {
                 ui.post { updatePill.text = "განახლება ვერ მოხერხდა: ხელახლა სცადე" }
             }
