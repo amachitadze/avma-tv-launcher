@@ -12,6 +12,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
+import android.view.View
 import android.view.KeyEvent
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
@@ -39,9 +40,18 @@ class RemoteService : AccessibilityService() {
     override fun onServiceConnected() {
         instance = this
         wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        val b = wm.currentWindowMetrics.bounds
-        sw = b.width()
-        sh = b.height()
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            val b = wm.currentWindowMetrics.bounds
+            sw = b.width()
+            sh = b.height()
+        } else {
+            // Fire OS 7 (Android 9) has no WindowMetrics
+            val p = android.graphics.Point()
+            @Suppress("DEPRECATION")
+            wm.defaultDisplay.getRealSize(p)
+            sw = p.x
+            sh = p.y
+        }
         cx = sw / 2f
         cy = sh / 2f
     }
@@ -61,9 +71,10 @@ class RemoteService : AccessibilityService() {
      */
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null || event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
-        if (event.packageName?.toString() != GOOGLE_PKG) return
+        val pkg = event.packageName?.toString() ?: return
+        if (STOCK_HOMES.none { it.first == pkg }) return
         val cls = event.className?.toString() ?: return
-        if (!cls.endsWith("HomeActivity") && !cls.endsWith("ProfileChooserActivity")) return
+        if (!cls.endsWith("HomeActivity") && !cls.endsWith("HomeActivity_vNext") && !cls.endsWith("ProfileChooserActivity")) return
         val now = System.currentTimeMillis()
         if (now < allowGoogleUntil) return
         if (now - lastRedirect < 1500) {
@@ -101,12 +112,33 @@ class RemoteService : AccessibilityService() {
     fun openGoogleTv() {
         allowGoogleUntil = System.currentTimeMillis() + 6000
         try {
-            startActivity(
-                Intent().setClassName("com.google.android.apps.tv.launcherx", "com.google.android.apps.tv.launcherx.home.HomeActivity")
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
+            startActivity(stockHomeIntent(packageManager) ?: return)
         } catch (_: Exception) {
         }
+    }
+
+    /** Fallback d-pad for Android < 13 (Fire OS): move/activate the focused UI node. */
+    private fun dpadFallback(direction: Int): Boolean {
+        val root = rootInActiveWindow ?: return false
+        val cur = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
+        val dir = when (direction) {
+            0 -> View.FOCUS_UP
+            1 -> View.FOCUS_DOWN
+            2 -> View.FOCUS_LEFT
+            else -> View.FOCUS_RIGHT
+        }
+        val next = (cur ?: root).focusSearch(dir)
+        return next?.performAction(AccessibilityNodeInfo.ACTION_FOCUS) ?: false
+    }
+
+    private fun okFallback(): Boolean {
+        val root = rootInActiveWindow ?: return false
+        var n = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
+        while (n != null) {
+            if (n.isClickable && n.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+            n = n.parent
+        }
+        return false
     }
 
     // ---------- remote commands ----------
@@ -114,11 +146,11 @@ class RemoteService : AccessibilityService() {
     fun key(name: String): Boolean {
         val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         return when (name) {
-            "up" -> performGlobalAction(GLOBAL_ACTION_DPAD_UP)
-            "down" -> performGlobalAction(GLOBAL_ACTION_DPAD_DOWN)
-            "left" -> performGlobalAction(GLOBAL_ACTION_DPAD_LEFT)
-            "right" -> performGlobalAction(GLOBAL_ACTION_DPAD_RIGHT)
-            "ok" -> performGlobalAction(GLOBAL_ACTION_DPAD_CENTER)
+            "up" -> if (android.os.Build.VERSION.SDK_INT >= 33) performGlobalAction(GLOBAL_ACTION_DPAD_UP) else dpadFallback(0)
+            "down" -> if (android.os.Build.VERSION.SDK_INT >= 33) performGlobalAction(GLOBAL_ACTION_DPAD_DOWN) else dpadFallback(1)
+            "left" -> if (android.os.Build.VERSION.SDK_INT >= 33) performGlobalAction(GLOBAL_ACTION_DPAD_LEFT) else dpadFallback(2)
+            "right" -> if (android.os.Build.VERSION.SDK_INT >= 33) performGlobalAction(GLOBAL_ACTION_DPAD_RIGHT) else dpadFallback(3)
+            "ok" -> if (android.os.Build.VERSION.SDK_INT >= 33) performGlobalAction(GLOBAL_ACTION_DPAD_CENTER) else okFallback()
             "back" -> performGlobalAction(GLOBAL_ACTION_BACK)
             "recents" -> performGlobalAction(GLOBAL_ACTION_RECENTS)
             "home" -> { main.post { openOurHome() }; true }
@@ -265,7 +297,19 @@ class RemoteService : AccessibilityService() {
     }
 
     companion object {
-        const val GOOGLE_PKG = "com.google.android.apps.tv.launcherx"
+        /** The TV's own home screens: Google TV and Fire TV. */
+        val STOCK_HOMES = listOf(
+            "com.google.android.apps.tv.launcherx" to "com.google.android.apps.tv.launcherx.home.HomeActivity",
+            "com.amazon.tv.launcher" to "com.amazon.tv.launcher.ui.HomeActivity_vNext",
+        )
+
+        fun stockHomeIntent(pm: android.content.pm.PackageManager): Intent? {
+            for ((pkg, cls) in STOCK_HOMES) {
+                val i = Intent().setClassName(pkg, cls).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (pm.resolveActivity(i, 0) != null) return i
+            }
+            return null
+        }
 
         @Volatile
         var instance: RemoteService? = null
