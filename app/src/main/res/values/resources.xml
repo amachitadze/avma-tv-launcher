@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AVMA Launcher</string>
+    <string name="a11y_desc">ტელეფონით მართვა (მაუსი, ისრები, კლავიატურა) და Home ღილაკი AVMA Launcher-ზე. Home ორჯერ სწრაფად: Google TV.</string>
+
+    <color name="sky">#0E0D2B</color>
+    <color name="tile">#26FFFFFF</color>
+    <color name="text_main">#F4F3FF</color>
+    <color name="text_soft">#B9B5E8</color>
+
+    <style name="NightSky" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/sky</item>
+        <item name="android:colorAccent">@color/text_main</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+
+    <style name="TopBtn">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginStart">10dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:background">@drawable/btn_bg</item>
+        <item name="android:tint">@color/btn_tint</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+    </style>
+</resources>

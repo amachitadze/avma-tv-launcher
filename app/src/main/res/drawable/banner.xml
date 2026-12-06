@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 320x180 TV banner: night sky with a crescent moon and stars -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path android:fillColor="#26215C" android:pathData="M0,0h320v180h-320z" />
+    <!-- crescent moon -->
+    <path android:fillColor="#EEEDFE"
+        android:pathData="M160,40 a50,50 0 1,0 0.1,0 z" />
+    <path android:fillColor="#26215C"
+        android:pathData="M182,30 a48,48 0 1,0 0.1,0 z" />
+    <!-- stars -->
+    <path android:fillColor="#AFA9EC" android:pathData="M40,30 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <path android:fillColor="#EEEDFE" android:pathData="M270,40 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+    <path android:fillColor="#AFA9EC" android:pathData="M240,140 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" />
+    <path android:fillColor="#AFA9EC" android:pathData="M70,135 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <path android:fillColor="#EEEDFE" android:pathData="M100,70 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" />
+    <path android:fillColor="#AFA9EC" android:pathData="M290,110 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" />
+</vector>

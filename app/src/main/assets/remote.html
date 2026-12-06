@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0E0D2B">
+<link rel="manifest" href="/manifest.json">
+<title>AVMA · პულტი</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{margin:0;background:#0E0D2B;color:#F4F3FF;font-family:system-ui,-apple-system,sans-serif;padding:14px;max-width:520px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+header b{font-weight:500;font-size:18px}
+#st{font-size:13px;color:#B9B5E8}
+#pad{height:36vh;min-height:200px;border-radius:20px;background:#1B1A4A;display:flex;align-items:center;justify-content:center;text-align:center;color:#6f6aa8;font-size:13px;padding:20px;touch-action:none}
+.row{display:grid;gap:10px;margin-top:12px}
+.r3{grid-template-columns:repeat(3,1fr)}
+.r4{grid-template-columns:repeat(4,1fr)}
+button{border:0;border-radius:16px;background:#26245f;color:#F4F3FF;font-size:16px;padding:16px 4px;touch-action:manipulation}
+button:active{background:#F4F3FF;color:#0E0D2B}
+.ok{background:#F4F3FF;color:#0E0D2B;font-weight:500}
+.sp{visibility:hidden}
+h3{font-weight:500;font-size:14px;color:#B9B5E8;margin:22px 0 8px}
+input[type=text]{width:100%;padding:14px;border-radius:14px;border:0;background:#1B1A4A;color:#F4F3FF;font-size:16px;user-select:text;-webkit-user-select:text}
+#apps button{text-align:left;padding:14px;font-size:15px}
+#apps{grid-template-columns:1fr 1fr}
+label.up{display:block;text-align:center;padding:16px;border-radius:16px;border:1px dashed #6f6aa8;color:#B9B5E8}
+.sw{height:54px;padding:0;border-radius:12px}
+</style>
+</head>
+<body>
+<header><b>AVMA Launcher</b><span id="st"></span></header>
+
+<div id="pad">შეხება = დაწკაპუნება · დაჭერა = ხანგრძლივი · ორი თითი = გადახვევა</div>
+
+<div class="row r3">
+ <button class="sp"></button><button data-k="up">▲</button><button class="sp"></button>
+ <button data-k="left">◀</button><button data-k="ok" class="ok">OK</button><button data-k="right">▶</button>
+ <button class="sp"></button><button data-k="down">▼</button><button class="sp"></button>
+</div>
+<div class="row r4">
+ <button data-k="back">უკან</button>
+ <button data-k="home">Home</button>
+ <button data-k="google">Google TV</button>
+ <button data-k="notif">შეტყ.</button>
+</div>
+<div class="row r4">
+ <button data-k="vol_down">ხმა −</button>
+ <button data-k="mute">გაჩუმება</button>
+ <button data-k="vol_up">ხმა +</button>
+ <button data-k="play">⏯</button>
+</div>
+
+<h3>კლავიატურა</h3>
+<input id="txt" type="text" placeholder="აკრიფე და დააჭირე გაგზავნას" autocomplete="off">
+<div class="row r3">
+ <button id="send">გაგზავნა</button>
+ <button id="bs">⌫</button>
+ <button id="ent">Enter</button>
+</div>
+
+<h3>აპები</h3>
+<div id="apps" class="row"></div>
+
+<h3>განახლება</h3>
+<div class="row r3"><button id="upd" style="grid-column:span 3">განახლების შემოწმება<br><small id="ver" style="color:#B9B5E8"></small></button></div>
+
+<h3>ფონი</h3>
+<label class="up" for="f">აირჩიე სურათი ტელევიზორის ფონისთვის</label>
+<input id="f" type="file" accept="image/*" style="display:none">
+<div class="row r4" id="sws"></div>
+
+<script>
+var K=localStorage.getItem('k');
+var qk=new URLSearchParams(location.search).get('k');
+if(qk){K=qk;localStorage.setItem('k',qk);history.replaceState(null,'','/')}
+var st=document.getElementById('st');
+function msg(t){st.textContent=t}
+function api(path,opt){
+  opt=opt||{};opt.method='POST';opt.headers={'X-K':K||''};
+  return fetch(path,opt).then(function(r){
+    if(r.ok){msg('● დაკავშირებულია');return r}
+    return r.text().then(function(t){msg(t);return r})
+  }).catch(function(){msg('ტელევიზორი არ ჩანს')})
+}
+function buzz(){if(navigator.vibrate)navigator.vibrate(8)}
+if(!K)msg('დაასკანე QR კოდი ტელევიზორზე');
+
+document.querySelectorAll('[data-k]').forEach(function(b){
+  b.addEventListener('click',function(){buzz();api('/api/key?name='+b.dataset.k)})
+});
+
+var pad=document.getElementById('pad');
+var lx=0,ly=0,sx=0,sy=0,t0=0,moved=false,lp=false,lpT=null,px=0,py=0,sc=0,two=false;
+pad.addEventListener('touchstart',function(e){
+  e.preventDefault();
+  var t=e.touches[0];
+  if(e.touches.length===1){sx=lx=t.clientX;sy=ly=t.clientY;t0=Date.now();moved=false;lp=false;two=false;
+    lpT=setTimeout(function(){if(!moved){lp=true;buzz();api('/api/click?long=1')}},650)}
+  else{two=true;moved=true;clearTimeout(lpT);ly=(e.touches[0].clientY+e.touches[1].clientY)/2}
+},{passive:false});
+pad.addEventListener('touchmove',function(e){
+  e.preventDefault();
+  if(e.touches.length>1){
+    var my=(e.touches[0].clientY+e.touches[1].clientY)/2;sc+=my-ly;ly=my;return
+  }
+  var t=e.touches[0];
+  if(Math.abs(t.clientX-sx)+Math.abs(t.clientY-sy)>8){moved=true;clearTimeout(lpT)}
+  if(two)return;
+  px+=(t.clientX-lx)*2.6;py+=(t.clientY-ly)*2.6;lx=t.clientX;ly=t.clientY;
+},{passive:false});
+pad.addEventListener('touchend',function(e){
+  clearTimeout(lpT);
+  if(e.touches.length===0){
+    if(!moved&&!lp&&Date.now()-t0<450){buzz();api('/api/click')}
+    two=false
+  }
+});
+setInterval(function(){
+  if(Math.abs(px)>=1||Math.abs(py)>=1){
+    var dx=Math.round(px),dy=Math.round(py);px-=dx;py-=dy;
+    api('/api/move?dx='+dx+'&dy='+dy)
+  }
+},35);
+setInterval(function(){
+  if(Math.abs(sc)>18){var d=Math.round(sc*3);sc=0;api('/api/scroll?dy='+d)}
+},320);
+
+var txt=document.getElementById('txt');
+document.getElementById('send').onclick=function(){if(txt.value){api('/api/text?op=append',{body:txt.value}).then(function(r){if(r&&r.ok)txt.value=''})}};
+document.getElementById('bs').onclick=function(){buzz();api('/api/text?op=back',{body:'x'})};
+document.getElementById('ent').onclick=function(){buzz();api('/api/text?op=enter',{body:'x'})};
+
+fetch('/api/apps',{headers:{'X-K':K||''}}).then(function(r){return r.ok?r.json():[]}).then(function(a){
+  var box=document.getElementById('apps');
+  a.forEach(function(x){
+    var b=document.createElement('button');b.textContent=x.label;
+    b.onclick=function(){buzz();api('/api/launch?pkg='+encodeURIComponent(x.pkg))};
+    box.appendChild(b)
+  })
+}).catch(function(){});
+
+fetch('/api/version',{headers:{'X-K':K||''}}).then(function(r){return r.ok?r.json():null}).then(function(v){if(v)document.getElementById('ver').textContent='ვერსია '+v.version}).catch(function(){});
+document.getElementById('upd').onclick=function(){buzz();msg('მოწმდება...');api('/api/update').then(function(r){if(r)r.text().then(msg)})};
+
+var cols=[['#0E0D2B','#3C3489'],['#0B0B0C','#2C2C2A'],['#04201C','#26215C'],['#1B1030','#993556']];
+var sws=document.getElementById('sws');
+cols.forEach(function(c,i){
+  var b=document.createElement('button');b.className='sw';
+  b.style.background='linear-gradient(135deg,'+c[0]+','+c[1]+')';
+  b.onclick=function(){buzz();api('/api/bg?i='+i)};
+  sws.appendChild(b)
+});
+document.getElementById('f').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  msg('იტვირთება...');
+  api('/api/upload',{body:f}).then(function(r){if(r&&r.ok)msg('✓ ფონი შეიცვალა')})
+};
+</script>
+</body>
+</html>
