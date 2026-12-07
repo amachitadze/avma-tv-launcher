@@ -259,7 +259,7 @@ document.querySelectorAll('#tabs button').forEach(function(b){
 fetch('https://api.github.com/repos/amachitadze/avma-tv-launcher/releases/latest').then(function(r){return r.ok?r.json():null}).then(function(j){
   if(!j)return;
   document.getElementById('ver').textContent='ვერსია '+String(j.tag_name||'').replace(/^v/,'');
-  /* ღილაკი მუდმივ მისამართზეა */
+  var a=(j.assets||[]).filter(function(x){return /.apk$/i.test(x.name)})[0];if(a)document.getElementById('dl').href=a.browser_download_url;
 }).catch(function(){});
 document.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){var t=document.getElementById(b.dataset.c).textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='დაკოპირდა'},function(){var r=document.createRange();r.selectNode(document.getElementById(b.dataset.c));getSelection().removeAllRanges();getSelection().addRange(r)})}});
 </script>
