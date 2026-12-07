@@ -42,10 +42,13 @@ jobs:
           CODE=$(( ${MAJ:-0} * 10000 + ${MIN:-0} * 100 + ${PAT:-0} ))
           true
           gradle assembleRelease -PverName="$TAG" -PverCode="$CODE"
-          mv app/build/outputs/apk/release/app-release.apk "AVMA-Launcher-$TAG.apk"
+          cp app/build/outputs/apk/release/app-release.apk "AVMA-Launcher-$TAG.apk"
+          mv app/build/outputs/apk/release/app-release.apk AVMA-Launcher.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          files: AVMA-Launcher-*.apk
+          files: |
+            AVMA-Launcher-*.apk
+            AVMA-Launcher.apk
           generate_release_notes: true
