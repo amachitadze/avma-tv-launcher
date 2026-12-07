@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVMA Launcher: ღამის ცის ლაუნჩერი Google TV და Fire TV-სთვის</title>
+<meta name="description" content="AVMA Launcher: მინიმალისტური ლაუნჩერი Google TV, Android TV და Amazon Fire TV-სთვის. დიდი საათი, ამინდი, ფოლდერები, ტელეფონი როგორც პულტი და ავტომატური განახლება.">
+<meta name="theme-color" content="#0A0A1C">
+<meta property="og:title" content="AVMA Launcher">
+<meta property="og:description" content="ღამის ცის ლაუნჩერი Google TV და Fire TV-სთვის: საათი, ამინდი, ფოლდერები და ტელეფონი როგორც პულტი.">
+<meta property="og:image" content="img/home.jpg">
+<style>
+:root{
+  --bg:#0A0A1C;--surf:rgba(255,255,255,.055);--surf2:rgba(255,255,255,.09);--line:rgba(255,255,255,.10);
+  --txt:#F4F3FF;--soft:#B3B0DE;--dim:#7B78AC;--acc:#8B83FF;--acc2:#B6B0FF;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Georgian",sans-serif;line-height:1.6;
+  background-image:radial-gradient(90% 50% at 50% -5%,#2F2A7C 0%,rgba(47,42,124,0) 70%);background-repeat:no-repeat}
+a{color:var(--acc2)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:18px;color:var(--txt);text-decoration:none}
+.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#8B83FF,#3C3489);display:grid;place-items:center}
+.logo svg{width:18px;height:18px;fill:#fff}
+nav.links a{color:var(--soft);text-decoration:none;margin-left:22px;font-size:15px}
+nav.links a:hover{color:var(--txt)}
+.hero{text-align:center;padding:48px 0 30px}
+.badge{display:inline-flex;gap:8px;align-items:center;background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:13.5px;color:var(--soft)}
+.badge i{width:7px;height:7px;border-radius:50%;background:#4ADE80;box-shadow:0 0 10px #4ADE80}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.1;margin:20px 0 14px;font-weight:700;letter-spacing:-.5px}
+h1 span{background:linear-gradient(135deg,#C9C4FF,#8B83FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:680px;margin:0 auto;font-size:clamp(16px,2.2vw,19px);color:var(--soft)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:30px 0 8px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:16px;font-weight:600;font-size:16px;text-decoration:none}
+.btn.p{background:linear-gradient(135deg,#B6B0FF,#8B83FF);color:#16124A;box-shadow:0 10px 36px rgba(139,131,255,.4)}
+.btn.s{background:var(--surf);border:1px solid var(--line);color:var(--txt)}
+.btn svg{width:20px;height:20px;fill:currentColor}
+.small{font-size:13.5px;color:var(--dim)}
+.shot{border-radius:22px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55);width:100%;display:block}
+.heroshot{margin:40px auto 0;max-width:960px}
+section{padding:70px 0 10px}
+h2{font-size:clamp(26px,4vw,38px);margin:0 0 10px;letter-spacing:-.3px}
+.sub{color:var(--soft);max-width:640px;margin:0 0 34px}
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:24px;padding:24px}
+.card h3{margin:14px 0 6px;font-size:18px}
+.card p{margin:0;color:var(--soft);font-size:15px}
+.ic{width:44px;height:44px;border-radius:14px;background:rgba(139,131,255,.18);display:grid;place-items:center}
+.ic svg{width:24px;height:24px;fill:var(--acc2)}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+.split.rev{grid-template-columns:.9fr 1.1fr}
+.phones{display:flex;gap:14px;justify-content:center}
+.phones img{width:32%;max-width:230px;border-radius:22px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.phones img:nth-child(2){transform:translateY(26px)}
+ul.ck{list-style:none;padding:0;margin:16px 0 0}
+ul.ck li{padding:7px 0 7px 30px;position:relative;color:var(--soft)}
+ul.ck li::before{content:"";position:absolute;left:0;top:14px;width:16px;height:16px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.3 2.3 4.7-4.8' fill='none' stroke='%2316124A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px}
+.steps{counter-reset:s;display:grid;gap:14px}
+.step{counter-increment:s;background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:18px 20px 18px 66px;position:relative}
+.step::before{content:counter(s);position:absolute;left:18px;top:16px;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#B6B0FF,#8B83FF);color:#16124A;font-weight:700;display:grid;place-items:center}
+.step b{display:block;margin-bottom:2px}
+.step span b,.step p b{display:inline;margin:0}
+.step span,.step p{color:var(--soft);font-size:15px;margin:0}
+.addr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;background:#05050F;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.addr code{background:none;padding:0;word-break:break-all;color:#D9D6FF;flex:1;min-width:200px}
+.addr button{border:0;background:rgba(139,131,255,.25);color:#fff;font:inherit;font-size:14px;padding:8px 14px;border-radius:10px;cursor:pointer}
+code,pre{font-family:ui-monospace,Consolas,monospace}
+pre{background:#05050F;border:1px solid var(--line);border-radius:14px;padding:14px 16px;overflow:auto;color:#D9D6FF;font-size:13.5px;margin:10px 0 0}
+code{background:rgba(255,255,255,.08);padding:2px 7px;border-radius:7px;font-size:.92em}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--surf);color:var(--soft);font:inherit;font-size:15px;padding:10px 18px;border-radius:99px;cursor:pointer}
+.tabs button.on{background:rgba(139,131,255,.22);color:#fff;border-color:rgba(139,131,255,.5)}
+.pane{display:none}.pane.on{display:block}
+details{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:16px 20px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:600;list-style:none}
+summary::after{content:"+";float:right;color:var(--acc2)}
+details[open] summary::after{content:"–"}
+details p{color:var(--soft);margin:10px 0 0;font-size:15px}
+.note{border-left:3px solid #EF9F27;background:rgba(239,159,39,.08);padding:14px 18px;border-radius:0 14px 14px 0;color:#F3D8A6;font-size:15px;margin-top:16px}
+footer{margin-top:80px;padding:34px 0 50px;border-top:1px solid var(--line);color:var(--dim);font-size:14px;text-align:center}
+footer a{color:var(--soft)}
+@media(max-width:820px){.split,.split.rev{grid-template-columns:1fr}.phones img:nth-child(2){transform:none}nav.links{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#"><span class="logo"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></span>AVMA Launcher</a>
+    <nav class="links"><a href="#features">შესაძლებლობები</a><a href="#remote">პულტი</a><a href="#install">დაყენება</a><a href="#browser">ბრაუზერი</a><a href="#faq">კითხვები</a></nav>
+  </header>
+
+  <div class="hero">
+    <span class="badge"><i></i><span id="ver">უახლესი ვერსია</span></span>
+    <h1>ღამის ცა<br><span>შენს ტელევიზორზე</span></h1>
+    <p class="lead">მინიმალისტური ლაუნჩერი Google TV, Android TV და Amazon Fire TV-სთვის. დიდი საათი, ამინდი, ფოლდერები, საკუთარი ფონი და ტელეფონი როგორც პულტი.</p>
+    <div class="cta">
+      <a class="btn p" id="dl" href="https://github.com/amachitadze/avma-tv-launcher/releases/latest/download/AVMA-Launcher.apk"><svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z"/></svg>ჩამოტვირთვა (APK)</a>
+      <a class="btn s" href="#install">როგორ დავაყენო</a>
+    </div>
+    <div class="small">უფასოა · ღია კოდი · ავტომატური განახლება</div>
+    <div class="heroshot"><img class="shot" src="img/home.jpg" alt="AVMA Launcher-ის მთავარი ეკრანი: საათი, თარიღი, ამინდი და აპები"></div>
+  </div>
+</div>
+
+<div class="wrap" id="features">
+  <section>
+    <h2>ყველაფერი, რაც მთავარ ეკრანზე გჭირდება</h2>
+    <p class="sub">სუფთა, სწრაფი და მშვიდი. ზედმეტი რეკლამის გარეშე, შენი აპები ერთ რიგში.</p>
+    <div class="grid g3">
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 5v5.4l4.2 2.5-.8 1.3L11 13V7z"/></svg></div><h3>საათი და ამინდი</h3><p>დიდი საათი და თარიღი, ამინდი შენს ქალაქში და მეორე ქალაქის დრო და ამინდი ცალკე.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg></div><h3>ბადე, რომელიც ეკრანს მიყვება</h3><p>აპები ერთ რიგშია. რაც არ ეტევა, ეკრანის ქვემოთაა. ქვემოთ ჩასვლისას აპები ზემოთ ადის, ჰედერი კი პატარავდება.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8z"/></svg></div><h3>ფოლდერები</h3><p>დააჭირე MENU ან დიდხანს OK აპზე და შექმენი ფოლდერი. ფოლდერი აპის ფორმისაა და შიგნით შენი აპები ინახება.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zm5 18a1 1 0 100-2 1 1 0 000 2z"/></svg></div><h3>ტელეფონი როგორც პულტი</h3><p>დაასკანე QR და ტელეფონი ხდება ტრეკპადი, ისრები, კლავიატურა და აპების გამშვები.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2zM8.5 13.5l2.5 3 3.5-4.500 4.500 6H5z"/></svg></div><h3>საკუთარი ფონი</h3><p>ატვირთე სურათი ტელეფონიდან ან კომპიუტერიდან, ან აირჩიე მზა ღამის ცა.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6a6 6 0 11-6 6H4a8 8 0 108-8z"/></svg></div><h3>ავტომატური განახლება</h3><p>ლაუნჩერი თვითონ ამოწმებს ახალ ვერსიას და ეკრანზე გთავაზობს დაყენებას.</p></div>
+    </div>
+
+    <div class="split rev" style="margin-top:56px">
+      <div>
+        <h2 style="font-size:28px">ფოლდერები და მენიუ</h2>
+        <p class="sub" style="margin-bottom:0">MENU ღილაკი (ან OK-ის ხანგრძლივი დაჭერა) ხსნის მენიუს: გადაადგილება, ახალი ფოლდერი ან სხვა ფოლდერში გადატანა. ფოლდერის გადარქმევა და წაშლაც შეგიძლია. ცარიელი ფოლდერი თავისით ქრება.</p>
+        <ul class="ck"><li>გადაადგილება ისრებით, OK-ით დასრულება</li><li>განლაგება ინახება</li><li>ფოლდერის ფილა ყველა ეკრანზე ერთნაირად ჩანს</li></ul>
+      </div>
+      <img class="shot" src="img/folder.jpg" alt="გახსნილი ფოლდერი AVMA Launcher-ში">
+    </div>
+    <div class="split" style="margin-top:56px">
+      <img class="shot" src="img/rows.jpg" alt="ქვემოთ ჩასვლისას ჰედერი პატარავდება და აპები ზემოთ ადის">
+      <div>
+        <h2 style="font-size:28px">რიგები, რომლებიც ეკრანს ერგება</h2>
+        <p class="sub" style="margin-bottom:0">რამდენი აპიც ეტევა, იმდენი დგას პირველ რიგში. დანარჩენი ქვემოთაა. როცა ქვემოთ ჩახვალ, საათი და ჰედერი მცირდება და ადგილს აპებს უთმობს. პატარა ტელევიზორზეც და დიდზეც დიზაინი არ ირღვევა.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap" id="remote">
+  <section>
+    <div class="split" style="grid-template-columns:.75fr 1.25fr">
+      <div>
+        <h2>ტელეფონი როგორც პულტი</h2>
+        <p class="sub">ტელევიზორზე ლაუნჩერში გახსენი ტელეფონის ღილაკი, დაასკანე QR და გახსნილ გვერდზე მიიღებ სრულ პულტს. აპლიკაციის დაყენება ტელეფონზე არ სჭირდება.</p>
+        <ul class="ck">
+          <li>ტრეკპადი: შეხება დაწკაპუნებაა, ორი თითი გადახვევა</li>
+          <li>წრიული ისრები და OK, უკან, Home, ხმა, Play</li>
+          <li>კლავიატურა ტელევიზორზე ტექსტის შესატანად</li>
+          <li>აპების გაშვება და ფონის შეცვლა ტელეფონიდან</li>
+          <li>მხოლოდ შენს Wi-Fi ქსელში და საკუთარი გასაღებით</li>
+        </ul>
+      </div>
+      <div class="phones">
+        <img src="img/phone_ctl.jpg" alt="პულტი: ტრეკპადი და ისრები">
+        <img src="img/phone_apps.jpg" alt="პულტი: აპები">
+        <img src="img/phone_more.jpg" alt="პულტი: კლავიატურა, განახლება, ფონი">
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap" id="install">
+  <section>
+    <h2>როგორ დავაყენო</h2>
+    <p class="sub">ტელევიზორზე უნდა დააყენო უფასო აპი Downloader და მასში ჩაწერო ერთი მისამართი. კომპიუტერი ან სპეციალური ცოდნა არ გჭირდება. აირჩიე შენი ტელევიზორი:</p>
+    <div class="tabs" id="tabs">
+      <button class="on" data-p="p1">Google TV / Chromecast</button>
+      <button data-p="p2">Amazon Fire TV</button>
+    </div>
+
+    <div class="pane on" id="p1">
+      <div class="steps">
+        <div class="step"><b>ჩართე დეველოპერის პარამეტრები (ერთხელ)</b><span>Settings (ზედა მარჯვენა კუთხეში პროფილის სურათი ან ⚙) → System → About → ბოლო ხაზზე „Android TV OS build" ან „Build" დააჭირე OK 7-ჯერ. ეკრანზე გამოჩნდება „You are now a developer". ახლა Settings → System → Developer options გაქვს.</span></div>
+        <div class="step"><b>დაუშვი უცნობი აპების დაყენება</b><span>Settings → Apps → Security &amp; restrictions → Unknown sources. ჩართე იმ აპისთვის, რომლითაც APK-ს ჩამოტვირთავ (Downloader ან AvMa TV Browser). თუ ტელევიზორი თვითონ ჩამოაგდებს ამ ფანჯარას, უბრალოდ დააჭირე „Settings" და ჩართე.</span></div>
+        <div class="step"><b>დააყენე Downloader</b><span>გახსენი Google Play Store, მოძებნე <b>Downloader</b> და დააჭირე „Install". თუ უკვე გაქვს ჩვენი ბრაუზერი, მასაც შეგიძლია გამოიყენო (იხ. ქვემოთ).</span></div>
+        <div class="step"><b>ჩაწერე მისამართი</b><span>გახსენი Downloader და მისამართის ველში ჩაწერე ეს ტექსტი, შემდეგ დააჭირე „Go". ჩამოტვირთვის შემდეგ დააჭირე „Install":</span>
+          <div class="addr"><code id="a1">github.com/amachitadze/avma-tv-launcher/releases/latest/download/AVMA-Launcher.apk</code><button data-c="a1">კოპირება</button></div></div>
+        <div class="step"><b>ჩართე პულტის სერვისი</b><span>Settings → System → Accessibility → AVMA Launcher → ჩართვა. ეს საჭიროა Home ღილაკისთვის და ტელეფონით მართვისთვის.</span></div>
+      </div>
+      <details style="margin-top:14px"><summary>ან ჩამოტვირთე ჩვენი ბრაუზერით (Downloader-ის გარეშე)</summary>
+        <p>გახსენი AvMa TV Browser, ჩაწერე ზემოთ მოცემული მისამართი (დასაწყისში <code>https://</code>-ით) და ბრაუზერი ფაილს ჩამოტვირთავს. შემდეგ ჩამოტვირთვების სიიდან გახსენი APK და დააჭირე Install. ამისთვის Unknown sources-ში ბრაუზერისთვის ნებართვა უნდა გქონდეს ჩართული.</p>
+      </details>
+    </div>
+
+    <div class="pane" id="p2">
+      <div class="steps">
+        <div class="step"><b>დააყენე Downloader</b><span>Fire TV-ზე გახსენი ძიება, მოძებნე <b>Downloader</b> და დააჭირე „Get". ის უფასოა და Amazon-ის მაღაზიაშია.</span></div>
+        <div class="step"><b>ერთხელ ჩართე ნებართვა</b><span>Settings → My Fire TV → About, შემდეგ ძირითად სახელზე (Fire TV Stick) ისრით დაჭერა 7-ჯერ. ზედა მენიუში გამოჩნდება Developer options. შედი და „Install unknown apps" ში ჩართე Downloader.</span></div>
+        <div class="step"><b>ჩაწერე მისამართი</b><span>გახსენი Downloader, მისამართის ველში ჩაწერე ეს ტექსტი და დააჭირე „Go". შემდეგ „Install".</span>
+          <div class="addr"><code id="a2">github.com/amachitadze/avma-tv-launcher/releases/latest/download/AVMA-Launcher.apk</code><button data-c="a2">კოპირება</button></div></div>
+        <div class="step"><b>გახსენი ლაუნჩერი</b><span>ახლა AVMA Launcher გამოჩნდება შენს აპებში და შეგიძლია გახსნა.</span></div>
+      </div>
+      <details style="margin-top:14px"><summary>ან ჩამოტვირთე ჩვენი ბრაუზერით (Downloader-ის გარეშე)</summary><p>გახსენი AvMa TV Browser, ჩაწერე ზემოთ მოცემული მისამართი (დასაწყისში <code>https://</code>-ით) და ბრაუზერი ფაილს ჩამოტვირთავს. შემდეგ გახსენი APK და დააჭირე Install. ამისთვის „Install unknown apps"-ში ბრაუზერისთვისაც უნდა ჩართო ნებართვა.</p></details>
+      <details style="margin-top:14px"><summary>Home ღილაკი მინდა, რომ ყოველთვის AVMA Launcher-ს ხსნიდეს (დამატებითი)</summary>
+        <p>Fire TV-ზე სხვა ლაუნჩერის „მთავარად" არჩევა სისტემურად შეუძლებელია. AVMA Launcher Home დაჭერას Accessibility სერვისით იჭერს. ზოგიერთ Fire TV-ზე ამ სერვისის ჩართვა მენიუდან არ ხერხდება და ერთხელ კომპიუტერიდან უნდა ჩაირთოს ADB-ით. ამის გარეშეც ლაუნჩერი სრულად მუშაობს: უბრალოდ გახსენი ის აპების სიიდან.</p>
+<pre>adb connect &lt;Fire TV IP&gt;:5555
+adb shell settings put secure enabled_accessibility_services ge.avma.launcher/ge.avma.launcher.RemoteService
+adb shell settings put secure accessibility_enabled 1</pre>
+      </details>
+    </div>
+    <div class="note"><b>Play Protect:</b> თუ ჩნდება „App blocked to protect your device", დააჭირე „დაწვრილებით → მაინც დაყენება". ეს Accessibility სერვისის გამო ხდება. აპი ღია კოდითაა.</div>
+    <p class="small" style="margin-top:14px">ახალი ვერსიის გამოსვლისას ლაუნჩერი თვითონ შემოგთავაზებს განახლებას.</p>
+  </section>
+</div>
+
+<div class="wrap" id="browser">
+  <section>
+    <div class="split rev">
+      <div>
+        <span class="badge">ჩვენი მეორე აპი</span>
+        <h2 style="margin-top:14px">AvMa TV Browser</h2>
+        <p class="sub" style="margin-bottom:0">მარტივი, თანამედროვე ბრაუზერი დიდი ეკრანისთვის. შესანიშნავია ფილმებისა და ვიდეოებისთვის და ლაუნჩერთან ერთად მუშაობს.</p>
+        <ul class="ck">
+          <li>მაუსის კურსორი პულტის ისრებით, ან პირდაპირი ნავიგაცია ბმულებზე</li>
+          <li>ტელეფონი როგორც ტრეკპადი, კლავიატურა და ხმის პულტი</li>
+          <li>რეკლამისა და ამომხტარი ფანჯრების ბლოკირება</li>
+          <li>ვიდეოს გაგრძელება იქიდან, სადაც გაჩერდი</li>
+          <li>სანიშნეები, ისტორია, ქართული და ინგლისური ენა</li>
+        </ul>
+        <div class="cta" style="justify-content:flex-start">
+          <a class="btn p" href="https://github.com/vitogasteizer/tvbrowser/releases/download/latest/app-debug.apk"><svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z"/></svg>ბრაუზერის ჩამოტვირთვა</a>
+          <a class="btn s" href="https://github.com/vitogasteizer/TvBrowser">GitHub</a>
+        </div>
+        <p class="small" style="margin:12px 0 6px">Downloader-ში ჩასაწერი მისამართი:</p>
+        <div class="addr"><code id="a3">github.com/vitogasteizer/tvbrowser/releases/download/latest/app-debug.apk</code><button data-c="a3">კოპირება</button></div>
+      </div>
+      <img class="shot" src="img/tvb_main.png" alt="AvMa TV Browser-ის საწყისი გვერდი">
+    </div>
+  </section>
+</div>
+
+<div class="wrap" id="faq">
+  <section>
+    <h2>ხშირი კითხვები</h2>
+    <p class="sub">მოკლე პასუხები იმაზე, რაც ყველაზე ხშირად ეკითხებათ.</p>
+    <details><summary>განახლების შემდეგ პულტი და Home აღარ მუშაობს</summary><p>ახალი ვერსიის დაყენებისას Android ზოგჯერ გამორთავს Accessibility სერვისს. ლაუნჩერზე ამ დროს ჩნდება შეტყობინება. დააჭირე OK და ჩართე AVMA Launcher.</p></details>
+    <details><summary>როგორ განახლდება აპი?</summary><p>ლაუნჩერი ამოწმებს GitHub Releases-ს. ახალი ვერსიის შემთხვევაში მთავარ ეკრანზე გამოჩნდება შეთავაზება. დააჭირე OK და დაადასტურე დაყენება.</p></details>
+    <details><summary>უსაფრთხოა თუ არა?</summary><p>Accessibility სერვისი ეკრანზე ელემენტებს კითხულობს და დაწკაპუნებას ასრულებს. ეს საჭიროა პულტისა და Home ღილაკისთვის. ინტერნეტს აპი მხოლოდ ამინდისა და განახლების შესამოწმებლად იყენებს. პულტის ვებ-სერვერი მხოლოდ შენს ლოკალურ ქსელშია და ყველა ბრძანება გასაღებს მოითხოვს, რომელიც QR-შია. ატვირთული ფონი ტელევიზორზე რჩება და არსად იგზავნება.</p></details>
+    <details><summary>Fire TV-ზე მთავარ ლაუნჩერად ვერ ვირჩევ</summary><p>Amazon ამ არჩევანს არ იძლევა. AVMA Launcher Home ღილაკზე Accessibility სერვისით ერთვება. ამისთვის სერვისი უნდა იყოს ჩართული.</p></details>
+    <details><summary>რომელ მოწყობილობებზე მუშაობს?</summary><p>Android 8 (API 26) და ზევით: Google TV, Chromecast with Google TV, Android TV და Fire TV (Fire OS 7). გამოცდილია Chromecast with Google TV-ზე და Fire TV Stick Lite-ზე.</p></details>
+    <details><summary>როგორ ვაჩვენო სხვა ქალაქის დრო და ამინდი?</summary><p>ქალაქების კოორდინატები და დროის სარტყლები კოდშია. პროექტი ღიაა GitHub-ზე და სურვილისამებრ შეგიძლია შეცვალო და თვითონ ააშენო.</p></details>
+  </section>
+</div>
+
+<div class="wrap">
+  <footer>
+    <p><a href="https://github.com/amachitadze/avma-tv-launcher">GitHub</a> · <a href="https://github.com/amachitadze/avma-tv-launcher/releases">ყველა ვერსია</a> · MIT ლიცენზია</p>
+    <p>AVMA Launcher არ არის დაკავშირებული Google-თან ან Amazon-თან. Google TV, Android TV და Fire TV შესაბამისი კომპანიების სავაჭრო ნიშნებია.</p>
+  </footer>
+</div>
+
+<script>
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id===b.dataset.p)});
+  }
+});
+fetch('https://api.github.com/repos/amachitadze/avma-tv-launcher/releases/latest').then(function(r){return r.ok?r.json():null}).then(function(j){
+  if(!j)return;
+  document.getElementById('ver').textContent='ვერსია '+String(j.tag_name||'').replace(/^v/,'');
+  /* ღილაკი მუდმივ მისამართზეა */
+}).catch(function(){});
+document.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){var t=document.getElementById(b.dataset.c).textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='დაკოპირდა'},function(){var r=document.createRange();r.selectNode(document.getElementById(b.dataset.c));getSelection().removeAllRanges();getSelection().addRange(r)})}});
+</script>
+</body>
+</html>
