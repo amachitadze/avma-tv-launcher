@@ -67,6 +67,7 @@ class MainActivity : Activity() {
     private val overlay: View? get() = overlays.lastOrNull()
     private lateinit var kutaisiTime: TextView
     private lateinit var updatePill: TextView
+    private lateinit var companionPill: TextView
     private var overlayStatus: TextView? = null
 
     private val tzMain: TimeZone = TimeZone.getTimeZone("Europe/Madrid")
@@ -110,6 +111,13 @@ class MainActivity : Activity() {
         kutaisiTime = findViewById(R.id.kutaisi_time)
         updatePill = findViewById(R.id.update_pill)
         updatePill.setOnClickListener { startUpdate() }
+        companionPill = findViewById(R.id.companion_pill)
+        companionPill.setOnClickListener { startCompanion() }
+        companionPill.setOnLongClickListener {
+            Companion.dismiss(this)
+            showCompanionPill()
+            true
+        }
 
         applyBackground()
         applyCompact(false)
@@ -121,6 +129,7 @@ class MainActivity : Activity() {
         applyBackground()
         loadApps()
         showUpdatePill()
+        showCompanionPill()
         if (System.currentTimeMillis() - Updater.lastCheck > 6 * 60 * 60 * 1000L) {
             thread(isDaemon = true) {
                 try {
@@ -415,6 +424,32 @@ class MainActivity : Activity() {
         } else {
             updatePill.text = "განახლება ${u.version}: დააჭირე OK"
             updatePill.visibility = View.VISIBLE
+        }
+    }
+
+    private fun showCompanionPill() {
+        if (Companion.offer(this)) {
+            companionPill.text = "AvMa TV Browser: დააჭირე OK დასაყენებლად (დიდხანს დაჭერა: აღარ მაჩვენო)"
+            companionPill.visibility = View.VISIBLE
+        } else {
+            companionPill.visibility = View.GONE
+        }
+    }
+
+    private fun startCompanion() {
+        companionPill.text = "AvMa TV Browser: მიმდინარეობს ჩამოტვირთვა…"
+        thread(isDaemon = true) {
+            try {
+                val ok = Companion.install(applicationContext) { p ->
+                    ui.post { companionPill.text = "AvMa TV Browser: ჩამოტვირთვა $p%" }
+                }
+                ui.post {
+                    companionPill.text = if (ok) "დაადასტურე ეკრანზე: AvMa TV Browser-ის დაყენება"
+                    else "ფაილი არ არის სანდო, დაყენება შეჩერდა"
+                }
+            } catch (e: Exception) {
+                ui.post { companionPill.text = "AvMa TV Browser: ვერ მოხერხდა, სცადე ხელახლა (OK)" }
+            }
         }
     }
 
