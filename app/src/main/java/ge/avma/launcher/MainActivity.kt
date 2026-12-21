@@ -70,8 +70,17 @@ class MainActivity : Activity() {
     private lateinit var companionPill: TextView
     private var overlayStatus: TextView? = null
 
-    private val tzMain: TimeZone = TimeZone.getTimeZone("Europe/Madrid")
-    private val tzKutaisi: TimeZone = TimeZone.getTimeZone("Asia/Tbilisi")
+    private var cityMain = City.DEFAULTS[0]
+    private var citySecond = City.DEFAULTS[1]
+    private var tzMain: TimeZone = TimeZone.getTimeZone(cityMain.tz)
+    private var tzKutaisi: TimeZone = TimeZone.getTimeZone(citySecond.tz)
+
+    private fun loadCities() {
+        cityMain = City.load(this, 0)
+        citySecond = City.load(this, 1)
+        tzMain = TimeZone.getTimeZone(cityMain.tz)
+        tzKutaisi = TimeZone.getTimeZone(citySecond.tz)
+    }
 
     private val tick = object : Runnable {
         override fun run() {
@@ -126,6 +135,10 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         Bus.onChange = { ui.post { applyBackground() } }
+        Bus.onCities = {
+            ui.post { loadCities(); wxMain = ""; wxKutaisi = ""; lastWeatherAt = 0L; updateClock(); loadWeather() }
+        }
+        loadCities()
         applyBackground()
         loadApps()
         showUpdatePill()
@@ -147,6 +160,7 @@ class MainActivity : Activity() {
     override fun onPause() {
         super.onPause()
         Bus.onChange = null
+        Bus.onCities = null
         ui.removeCallbacks(tick)
         while (overlays.isNotEmpty()) closeOverlay()
         endMove()
@@ -175,9 +189,9 @@ class MainActivity : Activity() {
         val m = Calendar.getInstance(tzMain)
         clock.text = hhmm(m)
         date.text = "${weekdays[m.get(Calendar.DAY_OF_WEEK) - 1]}, ${m.get(Calendar.DAY_OF_MONTH)} ${months[m.get(Calendar.MONTH)]}"
-        weatherMain.text = "ვიტორია-გასტეისი" + if (wxMain.isNotEmpty()) "  ·  $wxMain" else ""
+        weatherMain.text = cityMain.name + if (wxMain.isNotEmpty()) "  ·  $wxMain" else ""
         val k = Calendar.getInstance(tzKutaisi)
-        kutaisiTime.text = "ქუთაისი  ${hhmm(k)}"
+        kutaisiTime.text = "${citySecond.name}  ${hhmm(k)}"
         weatherKutaisi.text = wxKutaisi
     }
 
@@ -189,7 +203,7 @@ class MainActivity : Activity() {
             try {
                 val url = URL(
                     "https://api.open-meteo.com/v1/forecast" +
-                        "?latitude=42.8467,42.2679&longitude=-2.6716,42.7180" +
+                        "?latitude=${cityMain.lat},${citySecond.lat}&longitude=${cityMain.lon},${citySecond.lon}" +
                         "&current=temperature_2m,weather_code",
                 )
                 val conn = (url.openConnection() as HttpURLConnection).apply {

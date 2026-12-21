@@ -221,6 +221,45 @@ class RemoteServer(private val ctx: Context) {
                     text(c, "200 OK", "ok")
                 }
             }
+            "/api/msg" -> {
+                val s = needSvc() ?: return
+                val body = if (len in 1..2000) String(readBody(inp, len.toInt()), Charsets.UTF_8).trim() else ""
+                if (body.isEmpty()) { text(c, "400 Bad Request", "შეტყობინება ცარიელია"); return }
+                s.showMessage(body.take(200))
+                text(c, "200 OK", "ok")
+            }
+            "/api/cities" -> {
+                val arr = JSONArray()
+                for (i in 0..1) { val c = City.load(ctx, i); arr.put(JSONObject().put("name", c.name).put("tz", c.tz)) }
+                send(c, "200 OK", "application/json; charset=utf-8", arr.toString().toByteArray())
+            }
+            "/api/city/search" -> {
+                val r = try { City.search(q["q"] ?: "") } catch (e: Exception) {
+                    text(c, "502 Bad Gateway", "ძებნა ვერ მოხერხდა: ტელევიზორს ინტერნეტი არ აქვს?")
+                    return
+                }
+                send(c, "200 OK", "application/json; charset=utf-8", r.toString().toByteArray())
+            }
+            "/api/city/set" -> {
+                val slot = q["slot"]?.toIntOrNull()
+                val lat = q["lat"]?.toDoubleOrNull()
+                val lon = q["lon"]?.toDoubleOrNull()
+                val tz = q["tz"] ?: ""
+                val name = (q["name"] ?: "").trim()
+                if (slot == null || slot !in 0..1 || lat == null || lon == null || lat !in -90.0..90.0 || lon !in -180.0..180.0 ||
+                    !City.validTz(tz) || name.isEmpty() || name.length > 40) {
+                    text(c, "400 Bad Request", "არასწორი მონაცემები")
+                    return
+                }
+                City.save(ctx, slot, City(name, lat, lon, tz))
+                Bus.onCities?.invoke()
+                text(c, "200 OK", "ok")
+            }
+            "/api/cities/reset" -> {
+                prefs.edit().remove("city0").remove("city1").apply()
+                Bus.onCities?.invoke()
+                text(c, "200 OK", "ok")
+            }
             "/api/bg" -> {
                 prefs.edit().putString("bg", (q["i"]?.toIntOrNull() ?: 0).toString()).apply()
                 Bus.onChange?.invoke()

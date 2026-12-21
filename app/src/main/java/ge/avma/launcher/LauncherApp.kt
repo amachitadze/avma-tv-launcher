@@ -7,6 +7,9 @@ import kotlin.concurrent.thread
 object Bus {
     @Volatile
     var onChange: (() -> Unit)? = null
+
+    @Volatile
+    var onCities: (() -> Unit)? = null
 }
 
 class LauncherApp : Application() {

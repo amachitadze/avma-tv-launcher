@@ -56,6 +56,44 @@ class RemoteService : AccessibilityService() {
         cy = sh / 2f
     }
 
+    // ---------- short messages from the phone, shown over whatever is on the TV ----------
+
+    private var banner: android.widget.TextView? = null
+    private val hideBanner = Runnable { banner?.let { try { wm.removeView(it) } catch (_: Exception) {} }; banner = null }
+
+    fun showMessage(text: String) {
+        main.post {
+            main.removeCallbacks(hideBanner)
+            banner?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+            val tv = android.widget.TextView(this).apply {
+                this.text = text
+                setTextColor(android.graphics.Color.WHITE)
+                textSize = 30f
+                gravity = Gravity.CENTER
+                maxLines = 5
+                setPadding(dp(36), dp(22), dp(36), dp(22))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(0xEE26215C.toInt())
+                    setStroke(dp(2), 0x668B83FF)
+                    cornerRadius = dp(28).toFloat()
+                }
+            }
+            val p = WindowManager.LayoutParams(
+                (sw * 0.7f).toInt(),
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT,
+            ).apply {
+                gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                y = dp(48)
+            }
+            try { wm.addView(tv, p); banner = tv } catch (_: Exception) { return@post }
+            main.postDelayed(hideBanner, (8000L + text.length * 120L).coerceAtMost(30000L))
+        }
+    }
+
     override fun onUnbind(intent: Intent?): Boolean {
         instance = null
         main.post {
