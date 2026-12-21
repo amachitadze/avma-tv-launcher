@@ -64,6 +64,8 @@ button:active{transform:scale(.94)}
 .pill svg{width:20px;height:20px;fill:var(--txt)}
 .pill:active{background:var(--surf2)}
 
+textarea{width:100%;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--surf);color:var(--txt);font:inherit;font-size:16px;outline:none;resize:none;user-select:text;-webkit-user-select:text}
+textarea:focus{border-color:var(--acc)}
 h3{font-weight:600;font-size:12.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);margin:26px 6px 10px}
 input[type=text]{width:100%;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--surf);color:var(--txt);font-size:16px;outline:none;user-select:text;-webkit-user-select:text}
 input[type=text]:focus{border-color:var(--acc)}
@@ -85,6 +87,16 @@ label.up svg{width:22px;height:22px;fill:var(--soft);flex:none}
 #sws{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
 .sw{height:64px;border-radius:18px;padding:0;border:1px solid var(--line)}
 
+.city{padding:14px;border-radius:22px;background:var(--surf);border:1px solid var(--line);margin-bottom:10px}
+.city small{display:block;color:var(--dim);font-size:12px;margin-bottom:4px}
+.city b{display:block;font-size:17px;margin-bottom:10px}
+.city .row{display:grid;grid-template-columns:1fr auto;gap:8px}
+.city .row button{padding:0 18px;border-radius:16px}
+.res{margin-top:8px;display:grid;gap:6px}
+.res button{text-align:left;padding:12px 14px;border-radius:14px;background:var(--surf2);border:1px solid var(--line);font-size:14.5px}
+.res button span{color:var(--soft);font-size:12.5px}
+.hint{color:var(--soft);font-size:12.5px;line-height:1.5;margin:4px 6px 0}
+.hint i{color:var(--acc2);font-style:normal}
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);width:min(calc(100% - 28px),420px);
   display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;border-radius:26px;
   background:rgba(22,20,60,.78);border:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 12px 40px rgba(0,0,0,.45)}
@@ -139,8 +151,19 @@ nav button.on{background:rgba(139,131,255,.20);color:#fff}
     <button id="ent" class="sec">↵</button>
   </div>
 
+  <h3>შეტყობინება ტელევიზორზე</h3>
+  <textarea id="msgt" maxlength="200" rows="3" placeholder="დაწერე მოკლე შეტყობინება 😊" autocomplete="off"></textarea>
+  <div class="row3" style="grid-template-columns:1fr">
+    <button id="msgs" class="prim">გაგზავნა ტელევიზორზე</button>
+  </div>
+
   <h3>განახლება</h3>
   <button id="upd" class="upd"><div>განახლების შემოწმება<small id="ver"></small></div><svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6a6 6 0 11-6 6H4a8 8 0 108-8z"/></svg></button>
+
+  <h3>ქალაქები · ამინდი და დრო</h3>
+  <div id="cities"></div>
+  <div class="hint">ჩაწერე ქალაქის სახელი <b>ლათინური ასოებით</b>, მაგ. <i>Kutaisi</i>, <i>Madrid</i>, <i>Tbilisi</i>. ერთნაირი სახელის ქალაქებისთვის დაამატე ქვეყნის ორასოიანი კოდი მძიმის შემდეგ: <i>Vitoria-Gasteiz, ES</i>, <i>Valencia, VE</i>. შემდეგ ამოირჩიე შედეგებიდან.</div>
+  <button id="cres" class="sec" style="width:100%;margin-top:10px">საწყისი ქალაქების დაბრუნება</button>
 
   <h3>ფონი</h3>
   <label class="up" for="f"><svg viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2zM8.5 13.5l2.5 3 3.5-4.500 4.500 6H5z"/></svg>აირჩიე სურათი ტელევიზორის ფონისთვის</label>
@@ -151,7 +174,7 @@ nav button.on{background:rgba(139,131,255,.20);color:#fff}
 <nav>
   <button data-t="s-ctl" class="on"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 3l3 3.500H9zM5 12l3.500-3v6zm14 0l-3.500 3V9zM12 19l-3-3.500h6z"/></svg>მართვა</button>
   <button data-t="s-apps"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg>აპები</button>
-  <button data-t="s-set"><svg viewBox="0 0 24 24"><path d="M4 7h10V5h2v2h4v2h-4v2h-2V9H4zm0 8h4v-2h2v2h10v2H10v2H8v-2H4z"/></svg>მეტი</button>
+  <button data-t="s-set"><svg viewBox="0 0 24 24"><path d="M4 7h10V5h2v2h4v2h-4v2h-2V9H4zm0 8h4v-2h2v2h10v2H10v2H8v-2H4z"/></svg>პარამეტრები</button>
 </nav>
 
 <script>
@@ -223,6 +246,12 @@ document.getElementById('send').onclick=function(){if(txt.value){api('/api/text?
 document.getElementById('bs').onclick=function(){buzz();api('/api/text?op=back',{body:'x'})};
 document.getElementById('ent').onclick=function(){buzz();api('/api/text?op=enter',{body:'x'})};
 
+var msgt=document.getElementById('msgt');
+document.getElementById('msgs').onclick=function(){
+  var v=msgt.value.trim();if(!v)return;buzz();
+  api('/api/msg',{body:v}).then(function(r){if(r&&r.ok){msg('გაიგზავნა',true);msgt.value=''}})
+};
+
 var hues=[250,200,340,150,30,280,170,10];
 fetch('/api/apps',{headers:{'X-K':K||''}}).then(function(r){return r.ok?r.json():[]}).then(function(a){
   var box=document.getElementById('apps');
@@ -240,6 +269,48 @@ fetch('/api/apps',{headers:{'X-K':K||''}}).then(function(r){return r.ok?r.json()
 
 fetch('/api/version',{headers:{'X-K':K||''}}).then(function(r){return r.ok?r.json():null}).then(function(v){if(v)document.getElementById('ver').textContent='ვერსია '+v.version}).catch(function(){});
 document.getElementById('upd').onclick=function(){buzz();msg('მოწმდება...');api('/api/update').then(function(r){if(r)r.text().then(function(t){msg(t,true)})})};
+
+var labels=['მთავარი ქალაქი (დიდი საათი)','მეორე ქალაქი (პატარა საათი)'];
+var cbox=document.getElementById('cities');
+function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
+function drawCities(){
+  fetch('/api/cities',{headers:{'X-K':K||''}}).then(function(r){return r.ok?r.json():[]}).then(function(a){
+    cbox.innerHTML='';
+    a.forEach(function(c,i){
+      var d=document.createElement('div');d.className='city';
+      d.innerHTML='<small>'+labels[i]+'</small><b>'+esc(c.name)+' <span style="color:var(--dim);font-weight:400;font-size:12.5px">'+esc(c.tz)+'</span></b>'+
+        '<div class="row"><input type="text" placeholder="Kutaisi" autocomplete="off" autocapitalize="words"><button class="prim">ძებნა</button></div><div class="res"></div>';
+      var inp=d.querySelector('input'),res=d.querySelector('.res');
+      function go(){
+        var v=inp.value.trim();if(v.length<2)return;
+        res.innerHTML='<span class="hint">ვეძებ...</span>';
+        fetch('/api/city/search?q='+encodeURIComponent(v),{headers:{'X-K':K||''}}).then(function(r){
+          if(!r.ok)return r.text().then(function(t){res.innerHTML='<span class="hint">'+esc(t)+'</span>';return null});
+          return r.json()
+        }).then(function(list){
+          if(!list)return;
+          if(!list.length){res.innerHTML='<span class="hint">ვერ ვიპოვე. სცადე ლათინური ასოებით, მაგ. Kutaisi</span>';return}
+          res.innerHTML='';
+          list.forEach(function(x){
+            var b=document.createElement('button');
+            b.innerHTML=esc(x.name)+'<br><span>'+esc([x.admin,x.country].filter(Boolean).join(', '))+' · '+esc(x.tz)+'</span>';
+            b.onclick=function(){buzz();
+              api('/api/city/set?slot='+i+'&name='+encodeURIComponent(x.name)+'&lat='+x.lat+'&lon='+x.lon+'&tz='+encodeURIComponent(x.tz)).then(function(r){
+                if(r&&r.ok){msg('შეინახა: '+x.name,true);drawCities()}
+              })
+            };
+            res.appendChild(b)
+          })
+        }).catch(function(){res.innerHTML='<span class="hint">ტელევიზორი არ პასუხობს</span>'})
+      }
+      d.querySelector('.prim').onclick=go;
+      inp.onkeydown=function(e){if(e.key==='Enter')go()};
+      cbox.appendChild(d)
+    })
+  }).catch(function(){})
+}
+drawCities();
+document.getElementById('cres').onclick=function(){buzz();api('/api/cities/reset').then(function(r){if(r&&r.ok){msg('საწყისი ქალაქები დაბრუნდა',true);drawCities()}})};
 
 var cols=[['#0E0D2B','#3C3489'],['#0B0B0C','#2C2C2A'],['#04201C','#26215C'],['#1B1030','#993556']];
 var sws=document.getElementById('sws');
