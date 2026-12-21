@@ -99,9 +99,9 @@ object Companion {
 
     @Suppress("DEPRECATION")
     private fun trusted(ctx: Context, apk: File): Boolean = try {
-        val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+        val flags = if (Build.VERSION.SDK_INT >= 28) (PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES) else PackageManager.GET_SIGNATURES
         val p: PackageInfo = ctx.packageManager.getPackageArchiveInfo(apk.path, flags) ?: throw IOException("bad apk")
-        val sigs = if (Build.VERSION.SDK_INT >= 28) p.signingInfo?.apkContentsSigners else p.signatures
+        val sigs = (if (Build.VERSION.SDK_INT >= 28) p.signingInfo?.apkContentsSigners else null) ?: p.signatures
         val certs = sigs?.map { s -> MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) } }?.toSet()
         p.packageName == PKG && certs == setOf(CERT)
     } catch (e: Exception) {
